@@ -227,7 +227,7 @@ if (process.argv.includes('--prove')) {
     ['sitemap image title', asPage('sitemap.xml', '<image:title>HALA MOVE \u2014 Bakkie Hire Durban</image:title>')],
   ];
   const GOOD = [
-    ['plain claim', wrap('Post your load and drivers near you send offers. Your money is held until it arrives.')],
+    ['plain claim', wrap('Post your load and drivers near you send offers. Your payment is held until your goods are delivered.')],
     ['legal negative mid-sentence', wrap('We do not use advertising cookies, track you across other websites, or share your browsing behaviour.')],
     ['range in words', wrap('<table><tr><td>R150 to R250</td></tr></table>')],
     ['hyphenated word', wrap('Same-day delivery with a proof-of-delivery photo.')],

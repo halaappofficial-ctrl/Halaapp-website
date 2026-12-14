@@ -190,7 +190,7 @@ if (process.argv.includes('--prove')) {
     ['a missing picture', (s) => s.split('box_truck.v1-1640.webp').join('box_truck.v9-1640.webp')],
     ['a line that is not the app\'s', (s) => s.replace('Enclosed and dry, for stock and appliances', 'Enclosed, for anything')],
     ['a card removed', (s) => s.replace(/   <li class="rail-card"[^>]*>[\s\S]*?<\/li>\r?\n/, '')],
-    ['the words creep back', (s) => s.replace('Your money is held until it arrives.', 'Your money is held until it arrives. Eventually somebody sends you a number and you text a stranger.')],
+    ['the words creep back', (s) => s.replace('Your payment is held until your goods are delivered.', 'Your payment is held until your goods are delivered. Eventually somebody sends you a number and you text a stranger.')],
     ['Book sent back to the stores', (s) => s.replace('href="https://book.halamove.co.za/book/?s=web-hero-sbak"', 'href="/get?s=web-hero-sbak"')],
     ['Book rewritten for computers', (s) => s.replace('href="https://book.halamove.co.za/book/?s=web-hero-van"', 'href="https://book.halamove.co.za/book/?s=web-hero-van" data-desk="/download"')],
     ['the app link lost', (s) => s.replace('<a class="rail-app" href="/get?s=web-hero-1t"', '<a class="rail-app" href="/"')],
