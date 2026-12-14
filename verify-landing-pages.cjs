@@ -7,7 +7,7 @@ const pages = [
   {
     file: 'student-moving-durban.html',
     checks: [
-      ['title tag', '<title>Student Moving Durban | UKZN, DUT, MUT | HALA MOVE</title>'],
+      ['title tag', '<title>Student Moving Durban from R150 | UKZN, DUT, MUT | HALA MOVE</title>'],
       // The bare URL was a substring of the schema "@id" below, so this check passed on the SCHEMA
       // block even with the real tag pointing at the dead domain - proven by mutation 2026-09-08.
       // Matching the whole tag is the difference between checking the canonical and checking that
