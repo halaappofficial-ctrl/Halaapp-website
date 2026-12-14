@@ -34,7 +34,7 @@ const pages = [
       ['R150 anchor', 'R150'],
       ['registration week', 'registration week'],
       ['SA ID verified', 'South African ID'],
-      ['FAQ how much', 'How much does a student delivery in Durban cost'],
+      ['FAQ how much', 'How much does a student delivery cost'],
       ['toc present', 'On this page'],
       ['bakkie link', 'href="/bakkie-hire-durban"'],
       ['furniture removal link', 'href="/furniture-removal-durban"'],
