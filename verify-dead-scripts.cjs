@@ -57,7 +57,7 @@ if (process.argv.includes('--prove')) {
   const swap = (file, fn) => pages.map(([f, h]) => [f, f === file ? fn(h) : h]);
   const breaks = [
     ['a template script copied to a page without its element', swap('terms.html', (h) => h.replace('</body>', "<script>(function(){ const el = document.getElementById('phone-timer'); if(!el) return; el.textContent = '1'; }());</script></body>"))],
-    ['a script whose element was renamed', swap('index.html', (h) => h.replace('</body>', "<script>(function(){ var rail = document.getElementById('hero-rail'); if(!rail) return; rail.dataset.seen = 1; })();</script></body>").replace('id="hero-rail"', 'id="hero-sizes"'))],
+    ['a script whose element was renamed', swap('index.html', (h) => h.replace('id="jobs-slider"', 'id="jobs-range"'))],
     ['a canvas no script draws', swap('faq.html', (h) => h.replace('</body>', '<canvas id="city-canvas" aria-hidden="true"></canvas></body>'))],
   ];
   for (const [label, mutated] of breaks) {

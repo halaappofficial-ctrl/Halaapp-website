@@ -193,6 +193,7 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;font-size:16px;overflow-x:hidden}
 body{background:var(--bg);color:var(--t);font-family:var(--body);font-weight:400;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.022;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:180px 180px}
 a{color:inherit;text-decoration:none}
 button{cursor:pointer;border:none;background:none;font-family:var(--body)}
 ul{list-style:none}
@@ -214,6 +215,10 @@ ul{list-style:none}
 .btn-lg{padding:16px 36px;font-size:1.0625rem}
 .btn-sm{padding:12px 20px;font-size:.875rem;min-height:44px}
 .btn-wide{width:100%}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .55s cubic-bezier(.4,0,.2,1),transform .55s cubic-bezier(.4,0,.2,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-l,.reveal-r{opacity:0;transform:translateX(-28px);transition:opacity .55s cubic-bezier(.4,0,.2,1),transform .55s cubic-bezier(.4,0,.2,1)}
+.reveal-l.visible,.reveal-r.visible{opacity:1;transform:translateX(0)}
 .d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}.d5{transition-delay:.40s}.d6{transition-delay:.48s}
 nav{position:sticky;top:0;left:0;right:0;z-index:900;background:rgba(10,10,10,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--b);height:64px;display:flex;align-items:center;transition:background .3s}
 nav.scrolled{background:rgba(10,10,10,.98)}
@@ -521,77 +526,13 @@ footer{background:var(--bg2);border-top:1px solid var(--b);padding:64px 0 0}
 </style>
 <link rel="stylesheet" href="/assets/float.css">
 <script>/* float.css: on a phone the WhatsApp button shows once the reader scrolls past the first screen */(function(r){function c(){r.classList.toggle('wa-later',(window.scrollY||0)<=400)}c();window.addEventListener('scroll',c,{passive:true})}(document.documentElement));</script>
+<script>document.documentElement.classList.add('js-ready')</script>
 <style>
-/* HOME 2026-12-14: the page shows the product itself. Real sizes to choose, the live record, real booking screens,
-   one code on two screens at the till. No gradients, glow, noise, reveal motion or floating install bars. */
-.h-wrap{max-width:1204px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
-.h-num{font-variant-numeric:tabular-nums lining-nums}
-.h-hero{padding:48px 0 0}
-.h-hero h1{font-family:var(--disp);font-weight:600;font-size:clamp(2.5rem,6.4vw,5rem);line-height:.98;letter-spacing:-.02em;max-width:14ch}
-.h-hero .h-intro{font-size:clamp(1.0625rem,1.6vw,1.1875rem);color:var(--t2);max-width:30em;margin-top:20px}
-.h-hero .h-intro strong{color:var(--t)}
-.h-acts{display:flex;align-items:center;gap:24px;margin-top:28px;flex-wrap:wrap}
-.h-btn{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:6px;background:var(--g);color:#000;font-weight:600;text-decoration:none;transition:background-color .12s cubic-bezier(.2,0,.2,1)}
-.h-btn:hover{background:var(--gl)}
-.h-tl{font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
-.h-tl:hover{text-decoration-thickness:2px}
-.h-sizes{margin-top:44px;border-top:1px solid var(--b)}
-.h-sizes h2{font-family:var(--body);font-size:.9375rem;font-weight:600;color:var(--t2);padding:14px 0 6px}
-.h-size-row{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
-.h-size-row{list-style:none}
-.h-size{display:flex;flex-direction:column;padding:10px 0 18px}
-.h-pic{display:block;background:#fff;border-radius:4px;overflow:hidden}
-.h-pic img{width:100%;height:auto;aspect-ratio:2/1;object-fit:contain}
-.h-name{font-family:var(--body);font-size:1.0625rem;font-weight:600;margin-top:12px}
-.h-name a:hover{text-decoration:underline;text-underline-offset:4px}
-.h-fits{color:var(--t2);font-size:.9375rem;line-height:1.35;margin-top:2px}
-.h-vars{display:flex;gap:6px;margin-top:10px;list-style:none}
-.h-vars li{flex:1;background:#fff;border-radius:3px;overflow:hidden}
-.h-vars img{width:100%;height:auto;display:block}
-.h-doors{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:auto;padding-top:12px}
-.h-book{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;background:var(--g);color:#000;font-weight:600;font-size:.9375rem}
-.h-book:hover{background:var(--gl)}
-.h-drive{display:inline-flex;align-items:center;min-height:44px;font-size:.9375rem;font-weight:600;text-decoration:underline;text-underline-offset:4px;color:var(--t2)}
-.h-drive:hover{color:var(--t)}
-.h-extras{color:var(--t2);font-size:.9375rem;padding:0 0 28px}
-.h-s{padding:72px 0 0}
-.h-t{font-family:var(--disp);font-weight:600;font-size:clamp(2rem,3.6vw,2.5rem);line-height:1.1;letter-spacing:-.01em;max-width:24ch;text-wrap:balance}
-.h-lead{color:var(--t2);max-width:30em;margin-top:14px}
-.h-pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
-.h-shot{border-radius:14px;overflow:hidden;background:var(--s)}
-.h-shot img{display:block;width:100%;height:auto;max-width:none}
-.h-pair .h-shot{max-width:420px;max-height:640px;justify-self:center}
-.h-s figure{margin:0}
-.h-cap{color:var(--t2);font-size:.9375rem;margin-top:10px;max-width:34em}
-.h-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:32px;counter-reset:st}
-.h-step h3{font-family:var(--body);font-size:1.25rem;font-weight:600;margin:16px 0 6px}
-.h-step h3::before{counter-increment:st;content:counter(st) ". ";color:var(--g)}
-.h-step p{color:var(--t2)}
-.h-step .h-shot{aspect-ratio:3/4}
-.h-step .h-shot img{height:100%;object-fit:cover;object-position:top}
-.h-till{margin-top:40px;display:grid;grid-template-columns:minmax(0,340px) 1fr minmax(0,340px);gap:20px;align-items:center}
-.h-till .h-label{font-weight:600;margin-bottom:12px}
-.h-till .h-shot{max-height:600px}
-.h-mid{text-align:center}
-.h-mid::before,.h-mid::after{content:"";display:block;height:1px;background:var(--b);margin:24px 0}
-.h-code{font-family:var(--body);font-weight:600;font-size:clamp(3rem,7vw,5rem);line-height:1;color:var(--g);margin:0 0 12px}
-.h-code-cap{color:var(--t2)}
-.h-terms{margin-top:28px;max-width:640px}
-.h-terms div{display:grid;grid-template-columns:12em 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--b)}
-.h-terms dt{color:var(--t2)}
-.h-terms dd{font-weight:600}
-@media (max-width:767px){
-  .h-hero{padding-top:28px}
-  .h-acts{gap:16px}
-  .h-size-row{grid-template-columns:1fr 1fr;gap:12px}
-  .h-pair{grid-template-columns:1fr}
-  .h-steps{grid-template-columns:1fr;gap:40px}
-  .h-till{grid-template-columns:1fr 1fr;gap:12px}
-  .h-till .h-mid{grid-column:1/-1;grid-row:2}
-  .h-till .h-shot{max-height:420px}
-  .h-terms div{grid-template-columns:1fr;gap:2px}
-}
+html.js-ready:not(.motion-failed) .stats-bar .stat-item,html.js-ready:not(.motion-failed) .how .step,html.js-ready:not(.motion-failed) .reveal,html.js-ready:not(.motion-failed) .hero [data-motion-hero-el]{opacity:0;transform:translateY(16px);transition:none}
+@media(max-width:768px){html.js-ready:not(.motion-failed) .stats-bar .stat-item,html.js-ready:not(.motion-failed) .how .step,html.js-ready:not(.motion-failed) .reveal,html.js-ready:not(.motion-failed) .hero [data-motion-hero-el]{transform:translateY(10px)}}
 </style>
+<script defer src="https://cdn.jsdelivr.net/npm/motion@11.15.0/dist/motion.min.js" onerror="document.documentElement.classList.add('motion-failed')"></script>
+<script defer src="assets/motion.js" onerror="document.documentElement.classList.add('motion-failed')"></script>
 <script defer src="/assets/first-touch.js"></script><!-- remembers this tab's first ?s= / utm_* for the business enquiry form; sessionStorage only, no cookie -->
 <!-- Vercel Web Analytics: page counts with no cookie. Codes in personal links and every query value except campaign tags are removed before anything is sent. -->
 <script>
@@ -618,7 +559,8 @@ window.va('beforeSend', function (event) {
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body>
+<body class="has-download-bar">
+
 
 <!-- NAVIGATION -->
 <nav id="main-nav" role="navigation" aria-label="Main navigation">
@@ -653,76 +595,255 @@ window.va('beforeSend', function (event) {
  </div>
 </nav>
 
-<section class="h-hero h-wrap" id="hero" aria-labelledby="hero-heading">
-  <h1 id="hero-heading">Send goods across Durban.</h1>
-  <p class="h-intro"><strong>Checked drivers send you offers.</strong> You choose one, and your payment is held until the goods arrive.</p>
-  <div class="h-sizes" id="hero-rail" aria-labelledby="sizes-heading">
-    <h2 id="sizes-heading">Choose a size and book</h2>
-    <ul class="h-size-row" role="list">
-   <li class="h-size">
-    <picture class="h-pic">
+<!-- HERO -->
+<section class="hero" id="hero" aria-labelledby="hero-heading">
+ <div class="container">
+  <div class="hero-head">
+   <div class="hero-eyebrow eyebrow" data-motion-hero-el="eyebrow">
+    Durban · KwaZulu-Natal · South Africa
+   </div>
+   <h1 class="hero-h1" id="hero-heading" data-motion-hero-el="h1">
+    <span class="line"><span>Drivers come</span></span>
+    <span class="line"><span class="accent">to you.</span></span>
+   </h1>
+   <p class="hero-sub" data-motion-hero-el="sub"><span>Post your load and checked drivers send you offers.</span> <span>Your money is held until it arrives.</span></p>
+  </div>
+ </div>
+
+ <!-- THE VEHICLES: the hero's picture. One frame per size, the same class pictures the app shows when a customer
+      picks a size and beside every offer (backend src/constants/vehicleImages.js CATEGORY_IMAGE; the files are
+      backend public-assets/vehicles/<name>.<version>.large.jpg, 1640 x 820, saved here at 480 / 800 / 1200 / 1640 wide so
+      a retina screen gets a sharp vehicle). Never a driver's own photo. The sizes, their order and the line under
+      each name are the app's size picker (customer-app src/constants/vehicleCatalog.js TIER_ORDER and TIER_BLURBS):
+      change them there first; the same five lines are in assets/lead-form.js. Offers go to drivers whose vehicle can
+      carry the size (backend src/utils/vehicleCapability.js). "Book" goes to the customer app and "I drive one" to
+      the driver app, through /get and /drive (middleware.js sends iPhone to the App Store, everything else to Google
+      Play) with a web- code per vehicle, so each tap shows as website traffic in Play Console and Apple analytics.
+      On a computer both go to /download, which shows both stores (the script at the end of this page). No booking
+      link without the app until that page answers in production. verify-hero-rail.cjs guards all of this. -->
+ <div class="rail-wrap">
+  <h2 class="sr-only" id="rail-heading">Choose a vehicle</h2>
+  <div class="stage" role="region" aria-roledescription="carousel" aria-labelledby="rail-heading">
+  <button class="rail-arrow prev" type="button" aria-label="Previous vehicle" aria-controls="hero-rail"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <ul class="rail" id="hero-rail" role="list" tabindex="0" aria-label="Vehicle sizes">
+   <li class="rail-card" aria-roledescription="slide" aria-label="1 of 5">
+    <h3 class="rail-name"><a href="/bakkie-hire-durban" aria-label="Small Bakkie: Bakkie hire in Durban">Small Bakkie</a></h3>
+    <p class="rail-fits">Boxes, parcels, a chair or light stock</p>
+    <div class="rail-acts">
+     <a class="rail-book" href="https://book.halamove.co.za/book/?s=web-hero-sbak" aria-label="Book a move with a small bakkie, no app needed">Book a move</a>
+     <a class="rail-drive" href="/drive?s=web-herod-sbak" data-desk="/download" aria-label="I drive a small bakkie: get the driver app">I drive one</a>
+    </div>
+    <a class="rail-app" href="/get?s=web-hero-sbak" data-desk="/download">or get the app</a>
+    <picture class="rail-pic">
      <source type="image/webp" srcset="/images/vehicles/half_ton.v1-480.webp 480w, /images/vehicles/half_ton.v1-800.webp 800w, /images/vehicles/half_ton.v1-1200.webp 1200w, /images/vehicles/half_ton.v1-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
      <img src="/images/vehicles/half_ton.v1-1200.jpg" width="1200" height="600" alt="A white half-ton bakkie" fetchpriority="high" decoding="async">
     </picture>
-    <h3 class="h-name"><a href="/bakkie-hire-durban" aria-label="Small Bakkie: Bakkie hire in Durban">Small Bakkie</a></h3>
-    <p class="h-fits">Boxes, parcels, a chair or light stock</p>
-    <ul class="h-vars" aria-label="How this size comes">
+    <ul class="rail-vars">
      <li><picture><source type="image/webp" srcset="/images/vehicles/half_ton.v1-480.webp"><img src="/images/vehicles/half_ton.v1-480.jpg" width="480" height="240" alt="A white half-ton bakkie, open" decoding="async"></picture><span aria-hidden="true">Open</span></li>
      <li><picture><source type="image/webp" srcset="/images/vehicles/half_ton_canopy.v1-480.webp"><img src="/images/vehicles/half_ton_canopy.v1-480.jpg" width="480" height="240" alt="A white half-ton bakkie with a canopy" decoding="async"></picture><span aria-hidden="true">Canopy</span></li>
      <li><picture><source type="image/webp" srcset="/images/vehicles/half_ton_trailer.v1-480.webp"><img src="/images/vehicles/half_ton_trailer.v1-480.jpg" width="480" height="240" alt="A white half-ton bakkie towing a trailer" decoding="async"></picture><span aria-hidden="true">Trailer</span></li>
     </ul>
-    <div class="h-doors"><a class="h-book" href="https://book.halamove.co.za/book/?s=web-hero-sbak" aria-label="Book a move with a small bakkie, no app needed">Book a move</a> <a class="h-drive" href="/drive?s=web-herod-sbak" data-desk="/download" aria-label="I drive a small bakkie: get the driver app">I drive one</a></div>
    </li>
-   <li class="h-size">
-    <picture class="h-pic">
+   <li class="rail-card" aria-roledescription="slide" aria-label="2 of 5">
+    <h3 class="rail-name"><a href="/bakkie-hire-durban" aria-label="Large Bakkie: Bakkie hire in Durban">Large Bakkie</a></h3>
+    <p class="rail-fits">Stock, building supplies, a lounge suite</p>
+    <div class="rail-acts">
+     <a class="rail-book" href="https://book.halamove.co.za/book/?s=web-hero-lbak" aria-label="Book a move with a large bakkie, no app needed">Book a move</a>
+     <a class="rail-drive" href="/drive?s=web-herod-lbak" data-desk="/download" aria-label="I drive a large bakkie: get the driver app">I drive one</a>
+    </div>
+    <a class="rail-app" href="/get?s=web-hero-lbak" data-desk="/download">or get the app</a>
+    <picture class="rail-pic">
      <source type="image/webp" srcset="/images/vehicles/one_ton.v1-480.webp 480w, /images/vehicles/one_ton.v1-800.webp 800w, /images/vehicles/one_ton.v1-1200.webp 1200w, /images/vehicles/one_ton.v1-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
      <img src="/images/vehicles/one_ton.v1-1200.jpg" width="1200" height="600" alt="A white one-ton single cab bakkie" loading="lazy" decoding="async">
     </picture>
-    <h3 class="h-name"><a href="/bakkie-hire-durban" aria-label="Large Bakkie: Bakkie hire in Durban">Large Bakkie</a></h3>
-    <p class="h-fits">Stock, building supplies, a lounge suite</p>
-    <ul class="h-vars" aria-label="How this size comes">
+    <ul class="rail-vars">
      <li><picture><source type="image/webp" srcset="/images/vehicles/one_ton.v1-480.webp"><img src="/images/vehicles/one_ton.v1-480.jpg" width="480" height="240" alt="A white one-ton bakkie, open" loading="lazy" decoding="async"></picture><span aria-hidden="true">Open</span></li>
      <li><picture><source type="image/webp" srcset="/images/vehicles/one_ton_canopy.v1-480.webp"><img src="/images/vehicles/one_ton_canopy.v1-480.jpg" width="480" height="240" alt="A white one-ton bakkie with a canopy" loading="lazy" decoding="async"></picture><span aria-hidden="true">Canopy</span></li>
      <li><picture><source type="image/webp" srcset="/images/vehicles/double_cab_trailer.v1-480.webp"><img src="/images/vehicles/double_cab_trailer.v1-480.jpg" width="480" height="240" alt="A white double cab bakkie towing a trailer" loading="lazy" decoding="async"></picture><span aria-hidden="true">Trailer</span></li>
     </ul>
-    <div class="h-doors"><a class="h-book" href="https://book.halamove.co.za/book/?s=web-hero-lbak" aria-label="Book a move with a large bakkie, no app needed">Book a move</a> <a class="h-drive" href="/drive?s=web-herod-lbak" data-desk="/download" aria-label="I drive a large bakkie: get the driver app">I drive one</a></div>
    </li>
-   <li class="h-size">
-    <picture class="h-pic">
+   <li class="rail-card" aria-roledescription="slide" aria-label="3 of 5">
+    <h3 class="rail-name"><a href="/panel-van-hire-durban" aria-label="Panel Van: Panel van hire in Durban">Panel Van</a></h3>
+    <p class="rail-fits">Enclosed and dry, for stock and appliances</p>
+    <div class="rail-acts">
+     <a class="rail-book" href="https://book.halamove.co.za/book/?s=web-hero-van" aria-label="Book a move with a panel van, no app needed">Book a move</a>
+     <a class="rail-drive" href="/drive?s=web-herod-van" data-desk="/download" aria-label="I drive a panel van: get the driver app">I drive one</a>
+    </div>
+    <a class="rail-app" href="/get?s=web-hero-van" data-desk="/download">or get the app</a>
+    <picture class="rail-pic">
      <source type="image/webp" srcset="/images/vehicles/panel_van.v1-480.webp 480w, /images/vehicles/panel_van.v1-800.webp 800w, /images/vehicles/panel_van.v1-1200.webp 1200w, /images/vehicles/panel_van.v1-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
      <img src="/images/vehicles/panel_van.v1-1200.jpg" width="1200" height="600" alt="A white panel van" loading="lazy" decoding="async">
     </picture>
-    <h3 class="h-name"><a href="/panel-van-hire-durban" aria-label="Panel Van: Panel van hire in Durban">Panel Van</a></h3>
-    <p class="h-fits">Enclosed and dry, for stock and appliances</p>
-    <div class="h-doors"><a class="h-book" href="https://book.halamove.co.za/book/?s=web-hero-van" aria-label="Book a move with a panel van, no app needed">Book a move</a> <a class="h-drive" href="/drive?s=web-herod-van" data-desk="/download" aria-label="I drive a panel van: get the driver app">I drive one</a></div>
    </li>
-   <li class="h-size">
-    <picture class="h-pic">
+   <li class="rail-card" aria-roledescription="slide" aria-label="4 of 5">
+    <h3 class="rail-name"><a href="/truck-hire-durban" aria-label="1 Ton Truck: Truck hire in Durban">1 Ton Truck</a></h3>
+    <p class="rail-fits">Pallets, appliances and bulky furniture</p>
+    <div class="rail-acts">
+     <a class="rail-book" href="https://book.halamove.co.za/book/?s=web-hero-1t" aria-label="Book a move with a 1 ton truck, no app needed">Book a move</a>
+     <a class="rail-drive" href="/drive?s=web-herod-1t" data-desk="/download" aria-label="I drive a 1 ton truck: get the driver app">I drive one</a>
+    </div>
+    <a class="rail-app" href="/get?s=web-hero-1t" data-desk="/download">or get the app</a>
+    <picture class="rail-pic">
      <source type="image/webp" srcset="/images/vehicles/dropside.v1-480.webp 480w, /images/vehicles/dropside.v1-800.webp 800w, /images/vehicles/dropside.v1-1200.webp 1200w, /images/vehicles/dropside.v1-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
      <img src="/images/vehicles/dropside.v1-1200.jpg" width="1200" height="600" alt="A white one-ton drop-side truck" loading="lazy" decoding="async">
     </picture>
-    <h3 class="h-name"><a href="/truck-hire-durban" aria-label="1 Ton Truck: Truck hire in Durban">1 Ton Truck</a></h3>
-    <p class="h-fits">Pallets, appliances and bulky furniture</p>
-    <ul class="h-vars" aria-label="How this size comes">
+    <ul class="rail-vars">
      <li><picture><source type="image/webp" srcset="/images/vehicles/dropside.v1-480.webp"><img src="/images/vehicles/dropside.v1-480.jpg" width="480" height="240" alt="A white one-ton drop-side truck" loading="lazy" decoding="async"></picture><span aria-hidden="true">Drop-side</span></li>
      <li><picture><source type="image/webp" srcset="/images/vehicles/dropside_box.v1-480.webp"><img src="/images/vehicles/dropside_box.v1-480.jpg" width="480" height="240" alt="A white one-ton truck with a box body" loading="lazy" decoding="async"></picture><span aria-hidden="true">Box body</span></li>
      <li><picture><source type="image/webp" srcset="/images/vehicles/dropside_trailer.v1-480.webp"><img src="/images/vehicles/dropside_trailer.v1-480.jpg" width="480" height="240" alt="A white one-ton drop-side truck towing a trailer" loading="lazy" decoding="async"></picture><span aria-hidden="true">Trailer</span></li>
     </ul>
-    <div class="h-doors"><a class="h-book" href="https://book.halamove.co.za/book/?s=web-hero-1t" aria-label="Book a move with a 1 ton truck, no app needed">Book a move</a> <a class="h-drive" href="/drive?s=web-herod-1t" data-desk="/download" aria-label="I drive a 1 ton truck: get the driver app">I drive one</a></div>
    </li>
-   <li class="h-size">
-    <picture class="h-pic">
+   <li class="rail-card" aria-roledescription="slide" aria-label="5 of 5">
+    <h3 class="rail-name"><a href="/truck-hire-durban" aria-label="4 Ton Truck: Truck hire in Durban">4 Ton Truck</a></h3>
+    <p class="rail-fits">A full load of stock, furniture or supplies</p>
+    <div class="rail-acts">
+     <a class="rail-book" href="https://book.halamove.co.za/book/?s=web-hero-4t" aria-label="Book a move with a 4 ton truck, no app needed">Book a move</a>
+     <a class="rail-drive" href="/drive?s=web-herod-4t" data-desk="/download" aria-label="I drive a 4 ton truck: get the driver app">I drive one</a>
+    </div>
+    <a class="rail-app" href="/get?s=web-hero-4t" data-desk="/download">or get the app</a>
+    <picture class="rail-pic">
      <source type="image/webp" srcset="/images/vehicles/box_truck.v1-480.webp 480w, /images/vehicles/box_truck.v1-800.webp 800w, /images/vehicles/box_truck.v1-1200.webp 1200w, /images/vehicles/box_truck.v1-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
      <img src="/images/vehicles/box_truck.v1-1200.jpg" width="1200" height="600" alt="A white 4-ton box truck" loading="lazy" decoding="async">
     </picture>
-    <h3 class="h-name"><a href="/truck-hire-durban" aria-label="4 Ton Truck: Truck hire in Durban">4 Ton Truck</a></h3>
-    <p class="h-fits">A full load of stock, furniture or supplies</p>
-    <div class="h-doors"><a class="h-book" href="https://book.halamove.co.za/book/?s=web-hero-4t" aria-label="Book a move with a 4 ton truck, no app needed">Book a move</a> <a class="h-drive" href="/drive?s=web-herod-4t" data-desk="/download" aria-label="I drive a 4 ton truck: get the driver app">I drive one</a></div>
    </li>
-    </ul>
-    <p class="h-extras">Need a canopy, a box body or a trailer? Choose it when you book.</p>
-    <div class="h-acts" style="margin-top:0;padding-bottom:32px"><a class="h-btn" href="https://book.halamove.co.za/book/?s=web-hero">Book without choosing a size</a><a class="h-tl" href="/get?s=web-hero-app" data-desk="/download">Get the app</a><span id="early-access" aria-hidden="true"></span><span id="download-cta" aria-hidden="true"></span></div>
+  </ul>
+  <button class="rail-arrow next" type="button" aria-label="Next vehicle" aria-controls="hero-rail"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
+  <div class="rail-ctrl">
+   <div class="rail-dots">
+    <button class="rail-dot" type="button" aria-label="Small Bakkie" aria-controls="hero-rail" aria-current="true"><i></i></button>
+    <button class="rail-dot" type="button" aria-label="Large Bakkie" aria-controls="hero-rail" aria-current="false"><i></i></button>
+    <button class="rail-dot" type="button" aria-label="Panel Van" aria-controls="hero-rail" aria-current="false"><i></i></button>
+    <button class="rail-dot" type="button" aria-label="1 Ton Truck" aria-controls="hero-rail" aria-current="false"><i></i></button>
+    <button class="rail-dot" type="button" aria-label="4 Ton Truck" aria-controls="hero-rail" aria-current="false"><i></i></button>
+   </div>
+   <button class="rail-play" id="rail-play" type="button" aria-controls="hero-rail" data-state="play" aria-label="Play the vehicles"><svg class="i-pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="1.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="8.5" y="1.5" width="3" height="11" rx="1" fill="currentColor"/></svg><svg class="i-play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 1.8v10.4c0 .6.7 1 1.2.7l8.1-5.2c.5-.3.5-1.1 0-1.4L4.7 1.1c-.5-.3-1.2.1-1.2.7z" fill="currentColor"/></svg><svg class="i-replay" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+ </div>
+
+ <div class="container">
+    <!-- GOOGLE PLAY (2026-07-16). These were two HAND-DRAWN badges — a &#9654; and a &#8984; glyph in a
+         bordered box, labelled "Android APK" — pointing at /download. Three problems in one element:
+         it looked nothing like Google Play (so it bought no familiarity and invited doubt), it said
+         "APK" (the one word that triggers sideload suspicion), and it linked to our own page rather
+         than the store. A badge that reads "Get it on Google Play" must GO to Google Play, or the
+         promise it makes is broken on the click. Now: Google's own artwork, straight to the listing.
+         APP STORE BADGE ADDED 2026-07-31 — the customer iOS listing went live 2026-07-24T07:00Z and
+         this page said "iPhone coming soon" for the seven days in between. [SRC 2026-07-31]
+         apps.apple.com/za/app/id6789445062 -> HTTP 200 (v1.0), nonsense-id control -> 404. The old
+         rule stands and is why the badge waited: a badge over a dead link is worse than a sentence.
+         The new rule is the other half of it: a "coming soon" over a LIVE link costs installs. Probe
+         before you write either one. Rule #24 wording: never "in review", never a date. -->
+    <div class="store-row" data-motion-hero-el="cta">
+     <a href="https://play.google.com/store/apps/details?id=com.hala.customer" class="play-badge-link" target="_blank" rel="noopener noreferrer" aria-label="Get HALA MOVE on Google Play">
+      <img src="/assets/google-play-badge.png" alt="Get HALA MOVE on Google Play" width="646" height="250">
+     </a>
+     <a href="https://apps.apple.com/za/app/id6789445062" class="appstore-badge-link" target="_blank" rel="noopener noreferrer" aria-label="Download HALA MOVE on the App Store">
+      <img src="/assets/app-store-badge.svg" alt="Download HALA MOVE on the App Store" width="120" height="40">
+     </a>
+     <span class="store-note">Free on Android &amp; iPhone</span>
+    </div>
+ </div>
+</section>
+
+<!-- DOWNLOAD CTA -->
+<span id="early-access" aria-hidden="true"></span>
+<section class="app-cta" id="download-cta" aria-labelledby="cta-heading">
+ <div class="container">
+  <div class="cta-inner">
+   <div class="eyebrow">Download HALA MOVE</div>
+   <h2 class="app-cta-h" id="cta-heading">Live in Durban.<br><span style="color:var(--g)">Free to download.</span></h2>
+   <p class="app-cta-sub">Post a job in 60 seconds. Verified drivers make offers in real time. PayFast escrow protects every rand. Free on Google Play and the App Store.</p>
+   <!-- "Pioneer APK live for Android. iPhone version in App Store review." — BOTH claims were false
+        by 2026-07-16. The APK is gone (Play serves the app now), and "in App Store review" is the
+        Rule #24 violation already ruled on: we do not control Apple's timing, so we never imply
+        a schedule. Badges replaced with Google's own artwork; the fake &#9654;/&#8984; glyph badges are gone.
+        2026-07-31: the App Store badge joins it — the wait was correct, its LENGTH was not. Nothing
+        watched the listing, so the page under-sold a shipped app for a week. -->
+   <div class="cta-badges">
+    <a href="https://play.google.com/store/apps/details?id=com.hala.customer" class="play-badge-link" target="_blank" rel="noopener noreferrer" aria-label="Get HALA MOVE on Google Play">
+     <img src="/assets/google-play-badge.png" alt="Get HALA MOVE on Google Play" width="646" height="250">
+    </a>
+    <a href="https://apps.apple.com/za/app/id6789445062" class="appstore-badge-link" target="_blank" rel="noopener noreferrer" aria-label="Download HALA MOVE on the App Store">
+     <img src="/assets/app-store-badge.svg" alt="Download HALA MOVE on the App Store" width="120" height="40">
+    </a>
+   </div>
+   <div class="cta-rating">
+    <span class="cta-rating-text">Track your driver live on the map</span>
+   </div>
+   <p class="cta-note" style="margin-top:20px">Made in South Africa 🇿🇦 · Live in Durban and across KwaZulu-Natal · Johannesburg and Cape Town next</p>
+  </div>
+ </div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar" aria-label="Platform statistics">
+ <div class="container">
+  <div class="stats-inner">
+   <div class="stat-item">
+    <div class="stat-num" data-count="20" data-suffix="%">20%</div>
+    <div class="stat-label">Commission per job</div>
+   </div>
+   <div class="stat-item">
+    <div class="stat-num" style="font-size:clamp(1.5rem,3vw,2rem);padding-top:4px">Same Day</div>
+    <div class="stat-label">Moves &amp; deliveries</div>
+   </div>
+   <div class="stat-item">
+    <div class="stat-num" style="font-size:clamp(1.5rem,3vw,2rem);padding-top:4px">R150+</div>
+    <div class="stat-label">Jobs start from</div>
+   </div>
+   <div class="stat-item">
+    <div class="stat-num" style="font-size:clamp(1.5rem,3vw,2rem);padding-top:4px">5 checks</div>
+    <div class="stat-label">Before a driver&rsquo;s first job</div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="customers" aria-labelledby="how-heading">
+ <div class="container">
+  <div class="how-header">
+   <div class="eyebrow" style="justify-content:center">For Customers</div>
+   <h2 class="h2" id="how-heading" style="text-align:center">Book a bakkie, van, or truck<br>in minutes</h2>
+   <p class="sub center">Post your job from the app, watch verified drivers make offers in real time, and choose on price and rating. Bakkies, H100s, panel vans and 4-tonne trucks all work on HALA MOVE, so there is a vehicle for any size of job.</p>
+  </div>
+  <div class="steps-wrap">
+   <div class="steps-line" id="steps-line">
+    <div class="steps-line-fill"></div>
+   </div>
+   <div class="steps">
+    <div class="step reveal visible d1">
+     <div class="step-num">01</div>
+     <div class="step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--g)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+     <div class="step-title">Post Your Job</div>
+     <p class="step-desc">Enter your Durban pickup and dropoff addresses. Describe your load and add a photo, so drivers can see exactly what they&rsquo;re moving. Smart Quote shows a fair price range based on your vehicle type, distance, and floor levels before a single driver makes an offer.</p>
+    </div>
+    <div class="step reveal visible d2">
+     <div class="step-num">02</div>
+     <div class="step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--g)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L10 22l9.5-12H13L13 2z"/></svg></div>
+     <div class="step-title">Watch Offers Arrive</div>
+     <p class="step-desc">Nearby verified bakkie, van, and truck drivers see your job and make offers instantly. Every offer is ranked by price, star rating, arrival time, and completed jobs. Best match first, always.</p>
+    </div>
+    <div class="step reveal visible d3">
+     <div class="step-num">03</div>
+     <div class="step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--g)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+     <div class="step-title">Accept Your Driver</div>
+     <p class="step-desc">See each driver’s photo, vehicle, star rating, and offer. Accept with confidence. Your payment is held in PayFast escrow. The driver receives it when you confirm delivery, or automatically 24 hours after a delivery completed with a proof-of-delivery photo.</p>
+    </div>
+    <div class="step reveal visible d4">
+     <div class="step-num">04</div>
+     <div class="step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--g)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></div>
+     <div class="step-title">Track and Confirm</div>
+     <p class="step-desc">Watch your driver on the live map in real time. A delivery photo, timestamped by our servers. Confirm, rate, done. Payment released instantly. Full record stored in the app.</p>
+    </div>
+   </div>
+  </div>
+  <div class="center mt-40 reveal">
+   <a href="/download" class="btn btn-green btn-lg">Download HALA MOVE &rarr;</a>
+   <p class="cta-sub-text">Free to download, and live in Durban now</p>
+  </div>
+ </div>
 </section>
 
 
@@ -810,55 +931,6 @@ window.va('beforeSend', function (event) {
     .catch(function () {});
 })();
 </script>
-
-<section class="h-s h-wrap" id="customers" aria-labelledby="how-heading">
-  <h2 class="h-t" id="how-heading">What happens to your load</h2>
-  <div class="h-steps">
-    <div class="h-step">
-      <div class="h-shot"><img src="/images/guides/web-2.v1-600.webp" alt="The booking page: the goods described as 2 bags of cement, a wheelbarrow and 6 boxes of tiles, with Large bakkie chosen." loading="lazy" width="600" height="1300"></div>
-      <h3>Say what you are sending</h3>
-      <p>Enter both addresses, describe the goods and pick a size. Photos help drivers price the job.</p>
-    </div>
-    <div class="h-step">
-      <div class="h-shot"><img src="/images/guides/web-4.v1-600.webp" alt="Offers from drivers, each with a price, a rating and completed deliveries." loading="lazy" width="600" height="1300"></div>
-      <h3>Choose an offer</h3>
-      <p>Each driver sends a price with their rating and completed deliveries. You pick the one you want.</p>
-    </div>
-    <div class="h-step">
-      <div class="h-shot"><img src="/images/guides/web-6.v1-600.webp" alt="The payment screen for Springfield Park to Glenwood: delivery R330, payment fee R14, you pay R344." loading="lazy" width="600" height="1300"></div>
-      <h3>Pay, and it is held</h3>
-      <p>PayFast holds the money. The driver is paid when you confirm delivery, or 24 hours after a delivery photo.</p>
-    </div>
-  </div>
-  <p class="h-cap">Screens and amounts from the booking guide. Your price depends on the offers you receive. <a class="h-tl" href="/guides#web">See the booking guide</a></p>
-</section>
-
-<section class="h-s h-wrap" id="business" aria-labelledby="biz-heading">
-  <h2 class="h-t" id="biz-heading">Paid at the till, delivered from the door</h2>
-  <p class="h-lead">At a store with the HALA MOVE sign, the customer scans the code, enters the address and pays the delivery in cash at the till. The cashier sees the same code.</p>
-  <div class="h-till">
-    <figure>
-      <figcaption class="h-label">On the customer's phone</figcaption>
-      <div class="h-shot"><img src="/images/guides/till-3.v1-600.webp" alt="The customer's phone showing code 4821 and Pay R350 in cash." loading="lazy" width="600" height="1300"></div>
-    </figure>
-    <div class="h-mid"><p class="h-code h-num" aria-hidden="true">4821</p><p class="h-code-cap">One code on both screens.<br>Cash in, delivery booked.</p></div>
-    <figure>
-      <figcaption class="h-label">On the cashier's screen</figcaption>
-      <div class="h-shot"><img src="/images/guides/till-4.v1-600.webp" alt="The cashier's screen showing code 4821 waiting for cash, R350.00, to Glenwood." loading="lazy" width="600" height="1300"></div>
-    </figure>
-  </div>
-  <p class="h-cap" style="text-align:center;margin:8px auto 0">Example from the till guide. <a class="h-tl" href="/guides#till">See how the till works</a> <a class="h-tl" style="margin-left:20px" href="/quote">Ask for a sign for your store</a></p>
-  <div class="h-pair" style="margin-top:72px">
-    <div class="h-shot"><img src="/images/guides/business-5.v1-600.webp" alt="A business account job: pickup code, route, driver and vehicle." loading="lazy" width="600" height="1300"></div>
-    <div>
-      <h3 class="h-t" style="font-size:1.75rem">Where is my delivery?</h3>
-      <p class="h-lead">Your team opens the job and sees the route, the driver, the vehicle and the status. The delivery photo stays with the record, and invoices download as PDF or CSV.</p>
-      <div class="h-acts"><a class="h-btn" href="/quote">Get a business quote</a><a class="h-tl" href="/guides#business">Business account guide</a></div>
-      <p class="h-cap">Example business account. Names, addresses and amounts are illustrative.</p>
-    </div>
-  </div>
-</section>
-
 
 <!-- VIDEOS: 2026-10-14. Frame labels come from one approved set: TESTIMONIAL for a real customer,
      HOW IT WORKS or GUIDE for a video that explains the app (the one made with AYANDA).
@@ -979,35 +1051,120 @@ window.va('beforeSend', function (event) {
 }());
 </script>
 
-<section class="h-s h-wrap" id="drivers" aria-labelledby="driver-heading">
-  <h2 class="h-t" id="driver-heading">Drive with HALA MOVE: you choose the jobs and the price</h2>
-  <p class="h-lead">Go online to see loads near you. Send an offer on the ones you want.</p>
-  <dl class="h-terms h-num">
-    <div><dt>Commission</dt><dd>20% of each completed job</dd></div>
-    <div><dt>Approval checks</dt><dd>R100, taken from your first three payouts</dd></div>
-    <div><dt>Monthly fee</dt><dd>None</dd></div>
-    <div><dt>Withdraw</dt><dd>From R50, to your bank by EFT</dd></div>
-    <div><dt>When you are paid</dt><dd>When the customer confirms, or 24 hours after your delivery photo</dd></div>
-  </dl>
-  <div class="h-acts"><a class="h-btn" href="/drive?s=web-herod-driver" data-desk="/download">Get the Driver app</a><a class="h-tl" href="/driver-agreement">Read the driver agreement</a></div>
-</section>
+<!-- DRIVER SECTION -->
+<section class="driver" id="drivers" aria-labelledby="driver-heading">
+ <div class="container">
+  <div class="driver-inner">
+   <div class="driver-content">
+    <div class="eyebrow reveal">For Drivers</div>
+    <!-- 2026-09-30: the pioneer rule changed [SRC backend src/utils/pioneerStatus.js PIONEER_DRIVER_LIMIT
+         200, FREE_JOB_LIMIT 2]. The first 200 verified drivers to complete a delivery pay no commission
+         on their first 2 completed jobs; a place among the 200 is taken by completing a first delivery,
+         not by being approved. From the third job HALA MOVE takes 20% commission.
+         2026-10-14: "keep 80%" overstated it [SRC backend src/utils/withdrawalMath.js: net = gross -
+         payfast_fees]. The headline is now "Your Price." (it read "Your 100%." 2026-09-23 to 09-30,
+         then "Your 80%." until 2026-10-14). The page says "20% commission" only: never a percentage the
+         driver keeps, and nothing about the payment processing fee (backend CLAIM_REGISTER CR-07).
+         Payout is not "same day before 5pm" either: the share is released when the customer confirms
+         (or 24h after a completed job with a delivery photo), then the driver withdraws, min R50, paid
+         by EFT in 1-2 business days [SRC backend src/routes/payments.js POST withdraw; no 5pm cutoff
+         exists in backend src]. The promotion is stated in the perk below, not here.
+         2026-11-04: the pioneer offer ENDED [SRC backend src/utils/pioneerStatus.js PIONEER_OFFER_ENDED_AT
+         2026-11-04T00:00:00+02:00]: every job carries the 20% commission, and its perk is gone. -->
+    <h2 class="h2 reveal d1" id="driver-heading">Put your vehicle to work<br><span style="color:var(--g)">at the price you set.</span></h2>
+    <p class="sub reveal d2">If you own a bakkie, an H100, a panel van or a 4-tonne truck, HALA MOVE can keep it busy, whether you drive it yourself or run a fleet. Go online and nearby jobs come to your phone. You pick the jobs you want and the price you offer, and your share is released when the customer confirms delivery.</p>
 
-<section class="h-s h-wrap" id="fleets" aria-labelledby="fleet-heading">
-  <div class="h-pair">
-    <div>
-      <h2 class="h-t" id="fleet-heading">Run a fleet?</h2>
-      <p class="h-lead">See which of your drivers are online, what they drive and the work they have done. A driver appears once they agree to share their job history with you. Each driver is paid directly; your dashboard shows what was paid, released and still held.</p>
-      <div class="h-acts"><a class="h-btn" href="/business-transport-durban?t=fleet#enquire">Ask for a fleet dashboard</a><a class="h-tl" href="/guides#fleet">Fleet guide</a></div>
-      <p class="h-cap">Example fleet account. The amounts shown are illustrative.</p>
+    <div class="driver-perks reveal d4">
+     <div class="perk">
+      <div class="perk-check">✓</div>
+      <span><strong style="color:var(--t)">HALA MOVE keeps 20% of each job you complete.</strong> Registering is free, there is no monthly fee, and you take as many or as few jobs as you like.</span>
+     </div>
+     <div class="perk">
+      <div class="perk-check">✓</div>
+      <span><strong style="color:var(--t)">Cash out whenever you want</strong> from R50, paid to your bank within 1-2 business days.</span>
+     </div>
+     <div class="perk">
+      <div class="perk-check">✓</div>
+      <span><strong style="color:var(--t)">Fleet owners</strong> access B2B contracts worth R15,000 to R200,000 a month.</span>
+     </div>
     </div>
-    <div class="h-shot"><img src="/images/guides/fleet-3.v1-600.webp" alt="Fleet earnings: customer paid, driver earnings, released and awaiting release." loading="lazy" width="600" height="1300"></div>
-  </div>
-</section>
-<script>
-/* A phone goes straight to its own store through /get and /drive; a computer goes to /download, which shows both. */
-(function(){ if(!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){ document.querySelectorAll('[data-desk]').forEach(function(a){ a.href = a.getAttribute('data-desk'); }); } }());
-</script>
 
+    <div class="reveal d5">
+     <a href="https://play.google.com/store/apps/details?id=com.hala.driverapp" class="btn btn-green btn-lg" target="_blank" rel="noopener noreferrer">Get the Driver app on Google Play</a>
+     <p class="cta-sub-text" style="text-align:left">R100 approval fee, taken from your first three payouts · Your documents are checked the moment you submit</p>
+    </div>
+   </div>
+
+   <div class="calc-box reveal-r d2">
+    <div class="calc-title">Earnings Calculator</div>
+    <div class="calc-input-group">
+     <div class="calc-input-label"><span>Jobs per day</span><span id="jobs-val" style="color:var(--g);font-weight:600">5 jobs</span></div>
+     <input type="range" class="calc-slider" id="jobs-slider" min="1" max="15" value="5" aria-label="Jobs per day">
+    </div>
+    <div class="calc-input-group">
+     <div class="calc-input-label"><span>Average job value</span><span id="rate-val" style="color:var(--g);font-weight:600">R500</span></div>
+     <input type="range" class="calc-slider" id="rate-slider" min="200" max="1200" step="50" value="500" aria-label="Average job value">
+    </div>
+    <div class="calc-input-group">
+     <div class="calc-input-label"><span>Working days per week</span><span id="days-val" style="color:var(--g);font-weight:600">5 days</span></div>
+     <input type="range" class="calc-slider" id="days-slider" min="1" max="7" value="5" aria-label="Working days per week">
+    </div>
+    <div class="calc-result">
+     <div class="calc-result-label">Illustrative monthly earnings, after 20% commission</div>
+     <div class="calc-result-num" id="calc-result">R40,000</div>
+     <div class="calc-result-sub" id="calc-sub">Based on 5 jobs × R500 × 5 days × 4 weeks, less 20% commission</div>
+    </div>
+    <a href="https://play.google.com/store/apps/details?id=com.hala.driverapp" class="btn btn-green btn-wide" style="margin-top:16px" target="_blank" rel="noopener noreferrer">Get the Driver app on Google Play</a>
+    <p style="font-size:.75rem;color:var(--t3);margin-top:12px;line-height:1.55;text-align:center">Illustrative only. Actual earnings vary. HALA MOVE does not guarantee any level of income.</p>
+   </div>
+
+  </div>
+ </div>
+</section>
+
+<!-- B2B SECTION -->
+<section class="biz" id="business" aria-labelledby="biz-heading">
+ <div class="container">
+  <div class="biz-inner">
+   <div>
+    <div class="eyebrow reveal">For Business</div>
+    <h2 class="h2 reveal d1" id="biz-heading">Every delivery tracked,<br>all of it on one invoice.</h2>
+    <p class="sub reveal d2" style="margin-bottom:36px">Construction firms, medical suppliers, online shops, retailers, universities and manufacturers across KZN can move their goods with HALA MOVE on a formal contract. You see every vehicle live, on-time performance is measured on each delivery, and CO2 reporting is included, from R5,000 a month.</p>
+
+    <div class="biz-features reveal d3">
+     <div class="biz-feat">
+      <div class="biz-feat-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--g)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg></div>
+      <div><h4>Live Operations Dashboard</h4><p>See every vehicle on a live map, with each job's status, the driver's name, the arrival time and the proof-of-delivery photo.</p></div>
+     </div>
+     <div class="biz-feat">
+      <div class="biz-feat-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--g)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div><h4>Accountability Built In</h4><p>Live tracking, and a delivery photo timestamped by our servers, on every job.</p></div>
+     </div>
+     <div class="biz-feat">
+      <div class="biz-feat-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--g)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22c2.67-3.33 4.8-7.17 8-9 2 1 4 2 6 1 3-1.5 4-5 4-8-3 0-6.5 1-8 4-1.5 3-1 6 0 8"/><path d="M2 22l8-8"/></svg></div>
+      <div><h4>Carbon Report for ESG</h4><p>Monthly CO2 footprint data per vehicle, per route and per delivery, exportable for your ESG reporting.</p></div>
+     </div>
+    </div>
+
+    <div class="reveal d4">
+     <a href="/quote" class="btn btn-green btn-lg">Get a Business Quote &rarr;</a>
+     <p class="cta-sub-text" style="text-align:left"><a href="mailto:contact@halamove.co.za">contact@halamove.co.za</a> · We reply within two business days</p>
+    </div>
+   </div>
+
+   <div>
+    <div class="reveal-r d1">
+     <div class="biz-sla">
+      <div class="biz-sla-title">Business contracts at a glance</div>
+      <div class="sla-row"><span class="sla-label">On-time performance</span><span class="sla-val">Measured on every delivery</span></div>
+      <div class="sla-row"><span class="sla-label">Minimum contract</span><span class="sla-val">R5,000/month</span></div>
+      <div class="sla-row"><span class="sla-label">Reply to your enquiry</span><span class="sla-val">Within two business days</span></div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
 
 <!-- FOOTER -->
 <footer role="contentinfo">
@@ -1075,6 +1232,13 @@ window.va('beforeSend', function (event) {
  </div>
 </footer>
 
+<!-- STICKY DOWNLOAD BAR (mobile only) -->
+<div class="sticky-download" id="stickyDownload" aria-label="Download HALA MOVE">
+  <span>HALA MOVE · Free</span>
+  <a href="/download">Download Now</a>
+</div>
+
+<button class="scroll-top" id="scrollTopBtn" aria-label="Scroll to top">↑</button>
 
 <a href="https://wa.me/27760525398" data-last-resort="support" class="wa-float" aria-label="Chat on WhatsApp" target="_blank" rel="noopener">
  <svg class="wa-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3C6.98 3 3 6.58 3 11c0 2.2 1 4.2 2.64 5.64L5 21l4.36-2.2c.84.2 1.72.3 2.64.3 5.02 0 9-3.58 9-8s-3.98-8-9-8z"/></svg>
@@ -1082,8 +1246,179 @@ window.va('beforeSend', function (event) {
 </a>
 
 <script>
-/* A phone goes straight to its own store through /get and /drive; a computer goes to /download, which shows both. */
-(function(){ if(!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){ document.querySelectorAll('[data-desk]').forEach(function(a){ a.href = a.getAttribute('data-desk'); }); } }());
+const nav = document.getElementById('main-nav');
+window.addEventListener('scroll', () => {
+ nav.classList.toggle('scrolled', window.scrollY > 60);
+ document.getElementById('scrollTopBtn').classList.toggle('visible', window.scrollY > 500);
+}, {passive:true});
+document.getElementById('scrollTopBtn').addEventListener('click', () => {
+ window.scrollTo({top:0,behavior:'smooth'});
+});
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el => el.classList.add('visible'));
+function animateNum(el) {
+ const target = parseFloat(el.dataset.count);
+ const suffix = el.dataset.suffix || '';
+ const dur = 1600;
+ el.textContent = '0' + suffix;
+ const start = performance.now();
+ const run = now => {
+  const p = Math.min((now - start) / dur, 1);
+  const ease = 1 - Math.pow(1 - p, 3);
+  el.textContent = Math.floor(target * ease) + suffix;
+  if(p < 1) requestAnimationFrame(run);
+  else el.textContent = target + suffix;
+ };
+ requestAnimationFrame(run);
+}
+if('IntersectionObserver' in window) {
+ const co = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+   if(e.isIntersecting && e.target.dataset.count !== undefined) {
+    animateNum(e.target);
+    co.unobserve(e.target);
+   }
+  });
+ }, {threshold: 0, rootMargin: '0px 0px 200px 0px'});
+ document.querySelectorAll('[data-count]').forEach(el => co.observe(el));
+}
+setTimeout(() => {
+ document.querySelectorAll('[data-count]').forEach(el => {
+  const suffix = el.dataset.suffix || '';
+  if(el.textContent === '0' + suffix || el.textContent === '0') el.textContent = el.dataset.count + suffix;
+ });
+}, 2500);
+const sl = document.getElementById('steps-line');
+if(sl){
+ const slo = new IntersectionObserver(entries => {
+  if(entries[0].isIntersecting){sl.classList.add('animated');slo.disconnect();}
+ }, {threshold:.3});
+ slo.observe(sl);
+}
+// HERO STAGE (2026-11-15): one vehicle per frame. The visitor's own swipe always wins and stops the autoplay; frames
+// advance by themselves only while the stage is on screen, the tab is visible, nobody is hovering over, touching or
+// focused inside it, and the visitor has not asked for reduced motion. The button pauses, plays and replays.
+(function(){
+ const rail = document.getElementById('hero-rail');
+ if(!rail) return;
+ const cards = Array.prototype.slice.call(rail.children);
+ const dots = Array.prototype.slice.call(document.querySelectorAll('.rail-dot'));
+ const ctrl = document.querySelector('.rail-ctrl');
+ const play = document.getElementById('rail-play');
+ const stage = rail.closest('.stage') || rail;
+ const prev = stage.querySelector('.rail-arrow.prev'), next = stage.querySelector('.rail-arrow.next');
+ const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const SLIDE_MS = 5500;
+ const last = cards.length - 1;
+ const left = (i) => cards[i].offsetLeft - cards[0].offsetLeft;
+ const current = () => Math.max(0, Math.min(last, Math.round(rail.scrollLeft / (rail.clientWidth || 1))));
+ const go = (i) => rail.scrollTo({ left: left(Math.max(0, Math.min(last, i))), behavior: reduce ? 'auto' : 'smooth' });
+ // target: the frame autoplay has asked for and is still sliding to; the clock waits for it to land (never counting on
+ // the old dot), and gives up after 2 s so a scroll that never lands cannot stall the autoplay
+ let shown = -1, playing = false, ended = false, elapsed = 0, prevT = 0, raf = 0, target = -1, targetAt = 0;
+ const holds = { hover: false, focus: false, touch: false, away: true, hidden: document.visibilityState === 'hidden' };
+ const held = () => holds.hover || holds.focus || holds.touch || holds.away || holds.hidden;
+ const paint = () => { const d = dots[shown]; if(d && d.firstChild) d.firstChild.style.setProperty('--p', String(Math.min(1, elapsed / SLIDE_MS))); };
+ const label = { pause: 'Pause the vehicles', play: 'Play the vehicles', replay: 'Play the vehicles again' };
+ const setPlay = (on) => {
+  playing = on;
+  if(on) ended = false;
+  const st = on ? 'pause' : (ended ? 'replay' : 'play');
+  if(play){ play.setAttribute('data-state', st); play.setAttribute('aria-label', label[st]); }
+  if(ctrl) ctrl.classList.toggle('is-playing', on);
+  if(on && !raf){ prevT = 0; raf = requestAnimationFrame(tick); }
+ };
+ function tick(t){
+  raf = 0;
+  if(!playing) return;
+  if(target >= 0 && t - targetAt > 2000) target = -1;
+  if(prevT && !held() && target < 0) elapsed += t - prevT;
+  prevT = t;
+  paint();
+  if(elapsed >= SLIDE_MS && target < 0){
+   if(shown < last){ target = shown + 1; targetAt = t; go(target); }
+   else { elapsed = 0; ended = true; setPlay(false); return; }
+  }
+  raf = requestAnimationFrame(tick);
+ }
+ const setActive = (c) => {
+  if(c === shown) return;
+  if(shown >= 0 && dots[shown] && dots[shown].firstChild) dots[shown].firstChild.style.removeProperty('--p');
+  shown = c; elapsed = 0;
+  if(c === target) target = -1;
+  cards.forEach((el, i) => el.classList.toggle('is-active', i === c));
+  dots.forEach((d, i) => d.setAttribute('aria-current', i === c ? 'true' : 'false'));
+  if(prev) prev.disabled = c === 0;
+  if(next) next.disabled = c === last;
+  paint();
+ };
+ let ticking = false;
+ const queue = () => { if(!ticking){ ticking = true; requestAnimationFrame(() => { ticking = false; setActive(current()); }); } };
+ rail.addEventListener('scroll', queue, { passive: true });
+ window.addEventListener('resize', queue);
+ const takeOver = () => { target = -1; if(playing) setPlay(false); };       // the visitor drives from here
+ dots.forEach((d, i) => d.addEventListener('click', () => { takeOver(); go(i); }));
+ if(prev) prev.addEventListener('click', () => { takeOver(); go(shown - 1); });
+ if(next) next.addEventListener('click', () => { takeOver(); go(shown + 1); });
+ rail.addEventListener('pointerdown', takeOver, { passive: true });
+ rail.addEventListener('wheel', (e) => { if(Math.abs(e.deltaX) > Math.abs(e.deltaY)) takeOver(); }, { passive: true });
+ rail.addEventListener('keydown', (e) => {
+  if(e.target !== rail) return;
+  if(e.key === 'ArrowRight'){ e.preventDefault(); takeOver(); go(shown + 1); }
+  else if(e.key === 'ArrowLeft'){ e.preventDefault(); takeOver(); go(shown - 1); }
+ });
+ if(play) play.addEventListener('click', () => {
+  if(playing){ setPlay(false); return; }
+  target = -1;
+  if(shown === last){ go(0); }
+  elapsed = 0; setPlay(true);
+ });
+ if(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches){
+  stage.addEventListener('mouseenter', () => { holds.hover = true; });
+  stage.addEventListener('mouseleave', () => { holds.hover = false; });
+ }
+ stage.addEventListener('focusin', () => { holds.focus = true; });
+ stage.addEventListener('focusout', (e) => { if(!stage.contains(e.relatedTarget)) holds.focus = false; });
+ stage.addEventListener('touchstart', () => { holds.touch = true; }, { passive: true });
+ stage.addEventListener('touchend', () => { holds.touch = false; }, { passive: true });
+ document.addEventListener('visibilitychange', () => { holds.hidden = document.visibilityState === 'hidden'; });
+ if('IntersectionObserver' in window){
+  new IntersectionObserver((en) => { holds.away = !en[0].isIntersecting; }, { threshold: 0.45 }).observe(stage);
+ } else { holds.away = false; }
+ // A phone goes straight to its own store through /get and /drive; a computer goes to /download, which shows both.
+ if(!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){
+  document.querySelectorAll('.rail [data-desk]').forEach((a) => { a.href = a.getAttribute('data-desk'); });
+ }
+ setActive(current());
+ rail.classList.add('is-live');
+ setPlay(!reduce);
+}());
+(function(){
+ const js=document.getElementById('jobs-slider'),rs=document.getElementById('rate-slider'),ds=document.getElementById('days-slider');
+ const jv=document.getElementById('jobs-val'),rv=document.getElementById('rate-val'),dv=document.getElementById('days-val');
+ const re=document.getElementById('calc-result'),su=document.getElementById('calc-sub');
+ if(!js||!rs||!ds) return;
+ function update(){
+  const j=parseInt(js.value),r=parseInt(rs.value),d=parseInt(ds.value);
+  jv.textContent=j+' job'+(j===1?'':'s');
+  rv.textContent='R'+r;
+  dv.textContent=d+' day'+(d===1?'':'s');
+  re.textContent='R'+Math.round(j*r*d*4*.8).toLocaleString('en-ZA');
+  su.textContent=j+' jobs × R'+r+' × '+d+' days × 4 weeks, less 20% commission (illustrative only).';
+ }
+ js.addEventListener('input',update);rs.addEventListener('input',update);ds.addEventListener('input',update);
+ update();
+}());
+(function(){
+ var bar = document.getElementById('stickyDownload');
+ if (!bar) return;
+ function check() {
+  if (window.innerWidth > 768) { bar.style.display = 'none'; return; }
+  bar.style.display = (window.scrollY > 400) ? 'flex' : 'none';
+ }
+ window.addEventListener('scroll', check, { passive: true });
+ window.addEventListener('resize', check);
+ check();
+}());
 </script>
 
 </body>
