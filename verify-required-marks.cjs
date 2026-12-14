@@ -17,8 +17,8 @@
 //      label renderer gives the star to every non-optional question and "(optional)" to the rest; the consent box
 //      carries the star; the stylesheet colours it #FF4444.
 //   2. refund.html: every label in the bank-details form carries the star (all four fields are required).
-//   3. index.html early access: email OR phone, so the pair is one question with the star, and the script still
-//      refuses a send with both boxes empty (that refusal is what makes the star true).
+//   3. (retired 2026-12-14: the homepage early-access form was removed. index.html is no longer exempt, so a
+//      field added there fails check 5 until it is covered here.)
 //   4. reset-password.html: both password boxes carry the star (both are required, and the page refuses a
 //      password under 8 characters or two boxes that differ, which is what makes the stars true).
 //   5. No OTHER page has a field a visitor fills in. A new form fails here until it is covered above.
@@ -31,7 +31,7 @@ const vm = require('vm');
 
 const ROOT = __dirname;
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const COVERED = { 'index.html': 1, 'refund.html': 1, 'reset-password.html': 1 };
+const COVERED = { 'refund.html': 1, 'reset-password.html': 1 };
 
 function between(src, a, b) {
   const i = src.indexOf(a);
@@ -110,25 +110,6 @@ function checkRefund(html) {
   return fails;
 }
 
-// ---- 3. early access -----------------------------------------------------------------------------------
-function checkEarlyAccess(html) {
-  const fails = [];
-  const form = between(html, '<form id="eaForm"', '</form>');
-  if (!form) return ['index.html: the early-access form not found'];
-  if (!/id="eaAsk"[^>]*>[^<]*<span class="ea-req"[^>]*>\s*\*<\/span>/.test(form)) {
-    fails.push('index.html: the email-or-phone question carries no red star');
-  }
-  if (!/aria-labelledby="eaAsk"/.test(form)) fails.push('index.html: the two boxes are not grouped under the question');
-  for (const id of ['eaEmail', 'eaPhone']) {
-    if (!new RegExp('<label[^>]*for="' + id + '"').test(form)) fails.push('index.html: #' + id + ' has no label');
-  }
-  if (!/if\(!email && !phone\)/.test(html)) fails.push('index.html: a send with both boxes empty is no longer refused, so the star lies');
-  if (!/\.ea-req\{color:var\(--err\)/.test(html) || !/--err:#FF4444/i.test(html)) {
-    fails.push('index.html: the star is not coloured #FF4444');
-  }
-  return fails;
-}
-
 // ---- 4. password reset ---------------------------------------------------------------------------------
 function checkResetPassword(html) {
   const fails = [];
@@ -165,7 +146,6 @@ function runAll(src) {
   return [
     ['lead form', checkLeadForm(src.js, src.css)],
     ['refund details', checkRefund(src.refund)],
-    ['early access', checkEarlyAccess(src.index)],
     ['password reset', checkResetPassword(src.reset)],
     ['other pages', uncoveredForms(src.pages)],
   ];
@@ -199,8 +179,7 @@ if (process.argv.includes('--prove')) {
     ['the consent star removed', { js: (s) => swap(s, 'sentence + REQ', 'sentence') }],
     ['the star recoloured', { css: (s) => swap(s, '--lf-req:#FF4444', '--lf-req:#A3A3A3') }],
     ['a refund label without the star', { refund: (s) => swap(s, 'Account number<span class="req" aria-hidden="true"> *</span>', 'Account number') }],
-    ['early access star removed', { index: (s) => swap(s, '<span class="ea-req" aria-hidden="true"> *</span>', '') }],
-    ['early access empty send allowed', { index: (s) => swap(s, 'if(!email && !phone)', 'if(false)') }],
+    ['a field added to the homepage', { pages: (p) => p.map(([n, h]) => [n, n === 'index.html' ? h + '<input type="email" name="e">' : h]) }],
     ['a reset label without the star', { reset: (s) => swap(s, 'Type it again<span class="req" aria-hidden="true"> *</span>', 'Type it again') }],
     ['a reset with no length check', { reset: (s) => swap(s, 'if (pw.length < MIN', 'if (false') }],
     ['a reset with no match check', { reset: (s) => swap(s, 'if (pw !== pw2)', 'if (false)') }],
