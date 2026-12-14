@@ -12,7 +12,7 @@ const path = require('path');
 const PAGE = path.join(__dirname, 'index.html');
 const HOOK = path.join(__dirname, '.githooks', 'pre-push');
 const URL_ = 'https://hala-backend-production.up.railway.app/api/public/record';
-const REAL = { completed: 21, disputes: 0, refunds: 0, rated: 14, rated_five: 14, paid_up: 15, paid_n: 16 };
+const REAL = { completed: 21, refunds: 0, rated: 14, rated_five: 14, paid_up: 15, paid_n: 16 };
 const KEYS = Object.keys(REAL);
 
 function judge(src, hook) {
@@ -47,7 +47,7 @@ function judge(src, hook) {
     same('caption, the real record', real.caption, '21 deliveries completed. All 14 ratings are 5 stars.');
     same('one square per delivery, a star in each 5-star rating', kinds(real), { five: 14, plain: 7 });
     same('squares in balanced rows', real.cols, 11);
-    same('disputes', real.disputes, ['0', 'disputes raised']);
+    same('no disputes figure on the page', real.disputes, undefined);
     same('refunds', real.refunds, ['0', 'refunds on a completed delivery']);
     same('thumbs up after paying', real.paid, ['15 of 16', 'customers gave paying a thumbs up']);
   }
@@ -67,10 +67,11 @@ function judge(src, hook) {
   const lower = run(Object.assign({}, REAL, { rated_five: 13 }));
   same('a rating below 5 changes the line', lower && lower.caption, '21 deliveries completed. 13 of 14 ratings are 5 stars.');
   same('a rating below 5 changes the picture', lower && kinds(lower), { five: 13, rated: 1, plain: 7 });
-  same('one dispute is shown as one', run(Object.assign({}, REAL, { disputes: 1 })).disputes, ['1', 'dispute raised']);
+  same('a disputes field from the server is never shown', run(Object.assign({}, REAL, { disputes: 2 })).disputes, undefined);
+  same('a disputes field from the server changes nothing else', JSON.stringify(run(Object.assign({}, REAL, { disputes: 2 }))), JSON.stringify(real));
   same('one refund is shown as one', run(Object.assign({}, REAL, { refunds: 1 })).refunds, ['1', 'refund on a completed delivery']);
   same('no thumbs answers, no thumbs figure', run(Object.assign({}, REAL, { paid_up: 0, paid_n: 0 })).paid, null);
-  same('one delivery, unrated', run({ completed: 1, disputes: 0, refunds: 0, rated: 0, rated_five: 0, paid_up: 0, paid_n: 0 }).caption, '1 delivery completed.');
+  same('one delivery, unrated', run({ completed: 1, refunds: 0, rated: 0, rated_five: 0, paid_up: 0, paid_n: 0 }).caption, '1 delivery completed.');
   const big = run(Object.assign({}, REAL, { completed: 200 }));
   same('past 120 deliveries the caption carries it alone', big && [big.marks.length, big.caption], [0, '200 deliveries completed. All 14 ratings are 5 stars.']);
   same('at most 12 squares a row', run(Object.assign({}, REAL, { completed: 60 })).cols, 12);

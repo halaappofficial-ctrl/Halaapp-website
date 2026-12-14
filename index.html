@@ -865,7 +865,6 @@ window.va('beforeSend', function (event) {
    <figcaption class="rec-cap"></figcaption>
   </figure>
   <ul class="rec-figs" role="list">
-   <li data-rec="disputes"><span class="rec-n"></span><span class="rec-l"></span></li>
    <li data-rec="refunds"><span class="rec-n"></span><span class="rec-l"></span></li>
    <li data-rec="paid"><span class="rec-n"></span><span class="rec-l"></span></li>
   </ul>
@@ -876,7 +875,7 @@ window.va('beforeSend', function (event) {
    It refuses anything that is not a whole number of zero or more, and figures that contradict each other. */
 (function () {
   function recordView(r) {
-    var keys = ['completed', 'disputes', 'refunds', 'rated', 'rated_five', 'paid_up', 'paid_n'];
+    var keys = ['completed', 'refunds', 'rated', 'rated_five', 'paid_up', 'paid_n'];
     if (!r || typeof r !== 'object') return null;
     for (var i = 0; i < keys.length; i++) {
       var v = r[keys[i]];
@@ -896,7 +895,6 @@ window.va('beforeSend', function (event) {
       caption: cap,
       marks: marks,
       cols: Math.ceil(r.completed / Math.ceil(r.completed / 12)),
-      disputes: [String(r.disputes), r.disputes === 1 ? 'dispute raised' : 'disputes raised'],
       refunds: [String(r.refunds), r.refunds === 1 ? 'refund on a completed delivery' : 'refunds on a completed delivery'],
       paid: r.paid_n > 0
         ? [r.paid_up + ' of ' + r.paid_n, r.paid_n === 1 ? 'customer gave paying a thumbs up' : 'customers gave paying a thumbs up']
@@ -922,7 +920,7 @@ window.va('beforeSend', function (event) {
         box.hidden = true;
       }
       sec.querySelector('.rec-cap').textContent = v.caption;
-      ['disputes', 'refunds', 'paid'].forEach(function (key) {
+      ['refunds', 'paid'].forEach(function (key) {
         var li = sec.querySelector('[data-rec="' + key + '"]');
         if (!v[key]) { li.hidden = true; return; }
         li.querySelector('.rec-n').textContent = v[key][0];
