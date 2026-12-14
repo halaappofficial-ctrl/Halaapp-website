@@ -110,7 +110,7 @@ function prove(state) {
     ['no room at the end of the footer', css((s) => s.replace("footer::after { content: ''; display: block; height: 72px; }", ''))],
     ['scroll-to-top stacked above the button again', css((s) => s.replace('.scroll-top { right: 72px;', '.scroll-top { right: 16px;'))],
     ['the bounce limit removed', css((s) => s.replace('.wa-float { animation-iteration-count: 2; }', ''))],
-    ['the home page body losing its bar class', page('index.html', (s) => s.replace('<body class="has-download-bar">', '<body>'))],
+    ['a download bar without its body class', page('index.html', (s) => s.replace('</body>', '<div class="sticky-download" id="stickyDownload"></div>\n</body>'))],
     ['the lift written with :has() again', css((s) => s.replace('.has-download-bar .wa-float {', 'body:has(.sticky-download) .wa-float {'))],
     ['the gate taken out of the push hook', { ...state, hook: state.hook.replace(/verify-float\.cjs/g, '') }],
   ];
