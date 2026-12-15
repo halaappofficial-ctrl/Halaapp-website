@@ -302,7 +302,7 @@ if (process.argv.includes('--prove')) {
     ['the delete-account column back to 720px', page('delete-account.html', '.wrap{ max-width:33rem;', '.wrap{ max-width:720px;')],
     ['an inline size off the scale (the footer print at 11.5px)', page('terms.html', 'font-size:.75rem;color:var(--t3);line-height:1.6"><p style="max-width:28em">', 'font-size:.72rem;color:var(--t3);line-height:1.6"><p style="max-width:28em">')],
     ['a clamp() end off the scale (the hero line at 15.7 to 17.9px)', page('index.html', '.hero-sub{font-size:clamp(1.0625rem,2vw,1.1875rem)', '.hero-sub{font-size:clamp(.98rem,2vw,1.12rem)')],
-    ['a heading-face rule under 20px off the scale', page('index.html', 'font-family:var(--disp);font-size:1.0625rem;font-weight:600;color:var(--g)', 'font-family:var(--disp);font-size:1.1rem;font-weight:600;color:var(--g)')],
+    ['a heading-face rule under 20px off the scale', page('index.html', '.stat-num{font-family:var(--disp);font-size:clamp(2rem,5vw,3rem)', '.stat-num{font-family:var(--disp);font-size:1.1rem')],
     ['the home hero back at 76px', page('index.html', '.hero-h1{font-size:clamp(3rem,10vw,5rem)', '.hero-h1{font-size:clamp(3rem,10vw,4.75rem)')],
     ['a plain display size off the scale', page('delete-account.html', 'h1{ font-size:28px;', 'h1{ font-size:26px;')],
     ['a live page title off the scale (not taken for a dead rule)', page('terms.html', 'font-size:clamp(2.5rem,5vw,4rem)', 'font-size:clamp(2.4rem,5vw,4rem)')],

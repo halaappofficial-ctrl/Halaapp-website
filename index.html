@@ -207,7 +207,7 @@ ul{list-style:none}
 .btn::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0);transition:background .2s}
 .btn:hover::after{background:rgba(255,255,255,.04)}
 .btn-green{background:var(--g);color:#0A0A0A;box-shadow:0 0 0 0 rgba(92,181,88,.4)}
-.btn-green:hover{background:var(--gd);transform:translateY(-2px);box-shadow:0 10px 32px rgba(92,181,88,.3)}
+.btn-green:hover{background:var(--gd);}
 .btn-green:active{transform:scale(.97)}
 .btn-ghost{background:transparent;color:var(--t);border:1px solid var(--b2)}
 .btn-ghost:hover{border-color:var(--g);color:var(--g)}
@@ -220,7 +220,7 @@ ul{list-style:none}
 .reveal-l,.reveal-r{opacity:0;transform:translateX(-28px);transition:opacity .55s cubic-bezier(.4,0,.2,1),transform .55s cubic-bezier(.4,0,.2,1)}
 .reveal-l.visible,.reveal-r.visible{opacity:1;transform:translateX(0)}
 .d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}.d5{transition-delay:.40s}.d6{transition-delay:.48s}
-nav{position:sticky;top:0;left:0;right:0;z-index:900;background:rgba(10,10,10,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--b);height:64px;display:flex;align-items:center;transition:background .3s}
+nav{position:sticky;top:0;left:0;right:0;z-index:900;background:#0A0A0A;border-bottom:1px solid var(--b);height:64px;display:flex;align-items:center;transition:background .3s}
 nav.scrolled{background:rgba(10,10,10,.98)}
 .nav-inner{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:1180px;margin:0 auto;padding:0 24px;gap:24px}
 .nav-logo{display:flex;align-items:center;flex-shrink:0}
@@ -283,10 +283,10 @@ nav.scrolled{background:rgba(10,10,10,.98)}
 .hero-sub span{display:inline-block;text-wrap:balance}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .rail-wrap{position:relative;z-index:2;margin-top:30px;padding:0 12px}
-.stage{position:relative;max-width:1400px;margin:0 auto;border-radius:28px;overflow:hidden;isolation:isolate;background:#F1F2F4}
+.stage{position:relative;max-width:1400px;margin:0 auto;border-radius:999px;overflow:hidden;isolation:isolate;background:#F1F2F4}
 .rail{display:flex;list-style:none;margin:0;padding:0;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .rail::-webkit-scrollbar{display:none}
-.rail:focus-visible{outline:3px solid var(--g);outline-offset:-3px;border-radius:28px}
+.rail:focus-visible{outline:3px solid var(--g);outline-offset:-3px;border-radius:999px}
 .rail-card{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;isolation:isolate;background:radial-gradient(120% 85% at 50% 66%,#FFFFFF 0%,#F4F5F7 50%,#E3E6EA 100%);display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(30px,4.2vw,52px) 20px clamp(22px,3vw,40px)}
 .rail-name{font-family:var(--disp);font-size:clamp(2rem,5.2vw,3rem);font-weight:600;letter-spacing:-.022em;line-height:1.06;margin:0 0 10px;color:#0B0B0C;text-wrap:balance}
 .rail-name a{color:inherit;text-decoration:none}
@@ -316,7 +316,7 @@ nav.scrolled{background:rgba(10,10,10,.98)}
 .rail.is-live .rail-card:not(.is-active) .rail-pic img{transform:translateX(8%) scale(.96);opacity:.4}
 .rail.is-live .rail-name,.rail.is-live .rail-fits,.rail.is-live .rail-acts,.rail.is-live .rail-app,.rail.is-live .rail-vars{transition:opacity .5s ease .08s,transform .6s cubic-bezier(.22,1,.36,1) .08s}
 .rail.is-live .rail-card:not(.is-active) .rail-name,.rail.is-live .rail-card:not(.is-active) .rail-fits,.rail.is-live .rail-card:not(.is-active) .rail-acts,.rail.is-live .rail-card:not(.is-active) .rail-app,.rail.is-live .rail-card:not(.is-active) .rail-vars{opacity:0;transform:translateY(12px)}
-.rail-arrow{position:absolute;bottom:calc(clamp(22px,3vw,40px) + min(100vw - 64px,820px) / 4 - 24px);z-index:3;display:none;width:48px;height:48px;border:0;border-radius:999px;background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);color:#0B0B0C;cursor:pointer;box-shadow:0 2px 14px rgba(0,0,0,.1);transition:opacity .2s,background-color .2s}
+.rail-arrow{position:absolute;bottom:calc(clamp(22px,3vw,40px) + min(100vw - 64px,820px) / 4 - 24px);z-index:3;display:none;width:48px;height:48px;border:0;border-radius:999px;background:#FFFFFF;color:#0B0B0C;cursor:pointer;box-shadow:0 2px 14px rgba(0,0,0,.1);transition:opacity .2s,background-color .2s}
 .rail-arrow.prev{left:20px}
 .rail-arrow.next{right:20px}
 .rail-arrow:hover{background:#fff}
@@ -400,9 +400,9 @@ nav.scrolled{background:rgba(10,10,10,.98)}
 .steps{display:grid;grid-template-columns:1fr;gap:28px;position:relative;z-index:2}
 .step{background:var(--s2);border:1px solid var(--b);border-radius:var(--rl);padding:28px;position:relative;overflow:hidden;transition:border-color .25s,transform .25s,box-shadow .25s}
 .step::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:transparent;transition:background .25s}
-.step:hover{border-color:rgba(92,181,88,.35);transform:translateY(-3px);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.step:hover{border-color:rgba(92,181,88,.35);box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .step:hover::before{background:var(--g)}
-.step-num{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:var(--gmid);border:1px solid rgba(92,181,88,.25);font-family:var(--disp);font-size:1.0625rem;font-weight:600;color:var(--g);margin-bottom:16px;letter-spacing:-.006em;text-wrap:balance}
+
 .step-icon{font-size:1.5rem;margin-bottom:12px}
 .step-title{font-size:1.0625rem;font-weight:600;color:var(--t);margin-bottom:8px}
 .step-desc{font-size:.9375rem;color:var(--t2);line-height:1.6}
@@ -412,7 +412,7 @@ nav.scrolled{background:rgba(10,10,10,.98)}
 .features-header{margin-bottom:64px}
 .features-grid{display:grid;grid-template-columns:1fr;gap:20px}
 .feat-card{background:var(--s2);border:1px solid var(--b);border-radius:var(--rl);padding:32px;display:flex;flex-direction:column;gap:14px;transition:border-color .25s,transform .25s,box-shadow .25s;position:relative;overflow:hidden}
-.feat-card:hover{border-color:rgba(92,181,88,.3);transform:translateY(-4px);box-shadow:0 24px 64px rgba(0,0,0,.4)}
+.feat-card:hover{border-color:rgba(92,181,88,.3);box-shadow:0 24px 64px rgba(0,0,0,.4)}
 .feat-icon{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:12px;background:var(--gmid);border:1px solid rgba(92,181,88,.2);font-size:1.4rem}
 .feat-card h3{font-size:1.0625rem;font-weight:600;color:var(--t)}
 .feat-card p{font-size:.9375rem;color:var(--t2);line-height:1.6;flex:1}
@@ -448,7 +448,7 @@ nav.scrolled{background:rgba(10,10,10,.98)}
 .biz-feat p{font-size:.875rem;color:var(--t2);max-width:28em}
 .industry-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .industry-card{background:var(--s2);border:1px solid var(--b);border-radius:var(--r);padding:20px 16px;text-align:center;transition:border-color .25s,background .25s,transform .25s;cursor:default}
-.industry-card:hover{border-color:rgba(92,181,88,.4);background:rgba(92,181,88,.05);transform:translateY(-2px)}
+.industry-card:hover{border-color:rgba(92,181,88,.4);background:rgba(92,181,88,.05);}
 .industry-icon{font-size:1.8rem;margin-bottom:8px;display:block}
 .industry-name{font-size:.875rem;font-weight:600;color:var(--t);margin-bottom:2px}
 .industry-desc{font-size:.75rem;color:var(--t3)}
@@ -463,7 +463,7 @@ nav.scrolled{background:rgba(10,10,10,.98)}
 .testi-header{text-align:center;margin-bottom:64px}
 .testi-grid{display:grid;grid-template-columns:1fr;gap:20px}
 .testi-card{background:var(--s2);border:1px solid var(--b);border-radius:var(--rl);padding:32px;display:flex;flex-direction:column;gap:20px;position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s}
-.testi-card:hover{transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.testi-card:hover{box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .testi-card::before{content:'"';position:absolute;top:20px;right:24px;font-family:var(--disp);font-size:6rem;line-height:1.02;color:rgba(92,181,88,.1);pointer-events:none;font-weight:600;letter-spacing:-.025em}
 .testi-stars{display:flex;gap:3px}
 .testi-stars span{color:var(--gold);font-size:.9375rem}
@@ -472,7 +472,7 @@ nav.scrolled{background:rgba(10,10,10,.98)}
 .testi-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9375rem;font-weight:600;color:#0A0A0A;flex-shrink:0}
 .testi-name{font-size:.9375rem;font-weight:600;color:var(--t)}
 .testi-role{font-size:.8125rem;color:var(--t3);margin-top:2px}
-.testi-badge{display:inline-flex;align-items:center;gap:5px;background:var(--gmid);border:1px solid rgba(92,181,88,.2);border-radius:20px;padding:3px 10px;font-size:.75rem;font-weight:600;color:var(--g);letter-spacing:.06em;text-transform:uppercase}
+.testi-badge{display:inline-flex;align-items:center;gap:5px;background:var(--gmid);border:1px solid rgba(92,181,88,.2);border-radius:999px;padding:3px 10px;font-size:.75rem;font-weight:600;color:var(--g);letter-spacing:.06em;text-transform:uppercase}
 @media(min-width:768px){.testi-grid{grid-template-columns:repeat(3,1fr)}}
 .app-cta{padding:80px 0;position:relative;overflow:hidden;border-top:1px solid var(--b)}
 .cta-inner{position:relative;z-index:2;text-align:center;max-width:680px;margin:0 auto}
@@ -481,7 +481,7 @@ nav.scrolled{background:rgba(10,10,10,.98)}
 .app-cta-sub{font-size:1.0625rem;color:var(--t2);line-height:1.6;margin:0 auto 40px;max-width:28em;text-wrap:balance}
 .cta-badges{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 .cta-badge{display:flex;align-items:center;gap:12px;background:var(--s2);border:1px solid var(--b2);border-radius:12px;padding:14px 24px;transition:all .25s}
-.cta-badge:hover{border-color:var(--g);transform:translateY(-2px);box-shadow:0 12px 36px rgba(92,181,88,.15)}
+.cta-badge:hover{border-color:var(--g);}
 .cta-note{font-size:.8125rem;color:var(--t3);letter-spacing:0}
 .cta-rating{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:24px}
 .cta-rating-text{font-size:.875rem;color:var(--t3)}
@@ -505,11 +505,11 @@ footer{background:var(--bg2);border-top:1px solid var(--b);padding:64px 0 0}
 .scroll-top{position:fixed;bottom:28px;right:28px;z-index:500;width:44px;height:44px;border-radius:10px;background:var(--s2);border:1px solid var(--b);display:flex;align-items:center;justify-content:center;font-size:1.1875rem;color:var(--t2);cursor:pointer;transition:all .25s;opacity:0;pointer-events:none;transform:translateY(10px)}
 .scroll-top.visible{opacity:1;pointer-events:auto;transform:translateY(0)}
 .scroll-top:hover{border-color:var(--g);color:var(--g)}
-.wa-float{position:fixed;bottom:80px;right:28px;z-index:500;display:flex;align-items:center;gap:10px;background:#25D366;border-radius:40px;padding:12px 20px 12px 16px;min-height:44px;font-size:.8125rem;font-weight:600;color:#0A0A0A;cursor:pointer;transition:all .25s;box-shadow:0 8px 28px rgba(37,211,102,.35);animation:waBounce 2s ease-in-out 3s 2}
-.wa-float:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(37,211,102,.45)}
+.wa-float{position:fixed;bottom:80px;right:28px;z-index:500;display:flex;align-items:center;gap:10px;background:#25D366;border-radius:40px;padding:12px 20px 12px 16px;min-height:44px;font-size:.8125rem;font-weight:600;color:#0A0A0A;cursor:pointer;transition:all .25s;}
+.wa-float:hover{}
 .wa-icon{width:18px;height:18px;flex:none}
-@keyframes waBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-.section-divider{height:1px;background:linear-gradient(to right,transparent,var(--b),transparent);margin:0}
+
+.section-divider{height:1px;background:var(--b);margin:0}
 .center{text-align:center}
 .mt-40{margin-top:40px}
 .cta-sub-text{font-size:.875rem;color:var(--t3);text-align:center;margin-top:14px;letter-spacing:0}
@@ -518,7 +518,7 @@ footer{background:var(--bg2);border-top:1px solid var(--b);padding:64px 0 0}
 .reveal,.reveal-l,.reveal-r{opacity:1!important;transform:none!important;transition:none!important}
 @media(max-width:768px){.widget-visible iframe,#tawk-bubble-container,.tawk-min-container{bottom:70px!important}.crisp-client .cc-1brb6{bottom:70px!important}[class*="chat-widget"],[class*="chat-bubble"],[id*="chat-widget"]{bottom:70px!important}}
 @media(max-width:768px){.how,.features,.driver,.biz,.testi{padding:48px 0}.app-cta{padding:52px 0}.how-header,.features-header{margin-bottom:36px}.testi-header{margin-bottom:36px}.driver-inner,.biz-inner{gap:36px}.hero{padding:48px 0}.stats-bar{padding:28px 0}.footer-grid{gap:28px}footer{padding:40px 0 0}}
-.sticky-download{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,10,0.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid #2A2A2A;padding:12px 20px;z-index:998;align-items:center;justify-content:space-between;gap:12px}
+.sticky-download{display:none;position:fixed;bottom:0;left:0;right:0;background:#0A0A0A;border-top:1px solid #2A2A2A;padding:12px 20px;z-index:998;align-items:center;justify-content:space-between;gap:12px}
 .sticky-download span{font-weight:600;color:#fff;font-size:15px;white-space:nowrap}
 .sticky-download a{background:#5CB558;color:#0A0A0A;padding:10px 24px;border-radius:999px;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap;flex-shrink:0}
 @media(max-width:768px){.sticky-download{display:flex}}
@@ -654,9 +654,6 @@ window.va('beforeSend', function (event) {
 <section class="hero" id="hero" aria-labelledby="hero-heading">
  <div class="container">
   <div class="hero-head">
-   <div class="hero-eyebrow eyebrow" data-motion-hero-el="eyebrow">
-    South Africa
-   </div>
    <h1 class="hero-h1" id="hero-heading" data-motion-hero-el="h1">
     <span class="line"><span>Drivers come</span></span>
     <span class="line"><span class="accent">to you.</span></span>
@@ -806,7 +803,6 @@ window.va('beforeSend', function (event) {
 <section class="app-cta" id="download-cta" aria-labelledby="cta-heading">
  <div class="container">
   <div class="cta-inner">
-   <div class="eyebrow">Download HALA MOVE</div>
    <h2 class="app-cta-h" id="cta-heading">Live in Durban.<br><span style="color:var(--g)">Free to download.</span></h2>
    <p class="app-cta-sub">Post a job in 60 seconds. Verified drivers make offers in real time. PayFast escrow protects every rand. Free on Google Play and the App Store.</p>
    <!-- "Pioneer APK live for Android. iPhone version in App Store review." — BOTH claims were false
@@ -859,7 +855,6 @@ window.va('beforeSend', function (event) {
 <section class="how" id="customers" aria-labelledby="how-heading">
  <div class="container">
   <div class="how-header">
-   <div class="eyebrow" style="justify-content:center">For Customers</div>
    <h2 class="h2" id="how-heading" style="text-align:center">Book a bakkie, van, or truck<br>in minutes</h2>
    <p class="sub center">Post your job from the app, watch verified drivers make offers in real time, and choose on price and rating. Bakkies, H100s, panel vans and 4-tonne trucks all work on HALA MOVE, so there is a vehicle for any size of job.</p>
   </div>
@@ -868,34 +863,26 @@ window.va('beforeSend', function (event) {
     <div class="steps-line-fill"></div>
    </div>
    <div class="steps">
-    <div class="step reveal visible d1">
-     <div class="step-num">01</div>
-     <div class="step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--g)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg></div>
+    <div class="step">
      <div class="step-title">Post Your Job</div>
      <p class="step-desc">Enter your Durban pickup and dropoff addresses. Describe your load and add a photo, so drivers can see exactly what they&rsquo;re moving. Smart Quote shows a fair price range based on your vehicle type, distance, and floor levels before a single driver makes an offer.</p>
     </div>
-    <div class="step reveal visible d2">
-     <div class="step-num">02</div>
-     <div class="step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--g)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4.5 13.5H11L10 22l9.5-12H13L13 2z"/></svg></div>
+    <div class="step">
      <div class="step-title">Watch Offers Arrive</div>
      <p class="step-desc">Nearby verified bakkie, van, and truck drivers see your job and make offers instantly. Every offer is ranked by price, star rating, arrival time, and completed jobs. Best match first, always.</p>
     </div>
-    <div class="step reveal visible d3">
-     <div class="step-num">03</div>
-     <div class="step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--g)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+    <div class="step">
      <div class="step-title">Accept Your Driver</div>
      <p class="step-desc">See each driver’s photo, vehicle, star rating, and offer. Accept with confidence. Your payment is held in PayFast escrow. The driver receives it when you confirm delivery, or automatically 24 hours after a delivery completed with a proof-of-delivery photo.</p>
     </div>
-    <div class="step reveal visible d4">
-     <div class="step-num">04</div>
-     <div class="step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--g)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></div>
+    <div class="step">
      <div class="step-title">Track and Confirm</div>
      <p class="step-desc">Watch your driver on the live map in real time. A delivery photo, timestamped by our servers. Confirm, rate, done. Payment released instantly. Full record stored in the app.</p>
     </div>
    </div>
   </div>
-  <div class="center mt-40 reveal">
-   <a href="/download" class="btn btn-green btn-lg">Download HALA MOVE &rarr;</a>
+  <div class="center mt-40">
+   <a href="/download" class="btn btn-green btn-lg">Download HALA MOVE</a>
    <p class="cta-sub-text">Free to download, and live in Durban now</p>
   </div>
  </div>
@@ -911,7 +898,6 @@ window.va('beforeSend', function (event) {
 <section class="rec" id="record" aria-labelledby="record-heading" hidden>
  <div class="container">
   <div class="rec-header">
-   <div class="eyebrow" style="justify-content:center">The record</div>
    <h2 class="h2" id="record-heading" style="text-align:center">Every delivery, on the record.</h2>
    <p class="sub center">These figures update as the record changes, and the next delivery on it could be yours.</p>
   </div>
@@ -994,9 +980,8 @@ window.va('beforeSend', function (event) {
 <section class="vids" id="videos" aria-labelledby="videos-heading">
  <div class="container">
   <div class="vids-header">
-   <div class="eyebrow" style="justify-content:center">Videos</div>
    <h2 class="h2" id="videos-heading" style="text-align:center">In their own words.</h2>
-   <p class="sub center">Real customers on real moves, and AYANDA showing how it works.</p>
+   <p class="sub center">Customers on their own deliveries, and AYANDA showing how it works.</p>
   </div>
   <ul class="vids-grid" role="list">
    <li class="vid" data-type="TESTIMONIAL">
@@ -1005,7 +990,7 @@ window.va('beforeSend', function (event) {
      <span class="vid-play"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="#FFFFFF"/></svg></span>
     </a>
     <h3 class="vid-title">Moving mum into aged care</h3>
-    <p class="vid-meta">Testimonial &middot; 1:14 &middot; <a href="https://www.youtube.com/shorts/yBBKaLHBXGA" target="_blank" rel="noopener">Watch on YouTube</a></p>
+    <p class="vid-meta">Testimonial, 1:14, <a href="https://www.youtube.com/shorts/yBBKaLHBXGA" target="_blank" rel="noopener">Watch on YouTube</a></p>
    </li>
    <li class="vid" data-type="TESTIMONIAL">
     <a class="vid-frame" href="https://www.youtube.com/shorts/0EZQcq_Sas0" data-yt="0EZQcq_Sas0" target="_blank" rel="noopener" aria-label="Play video: Reliable, cost efficient movers (testimonial, 47 seconds)">
@@ -1013,7 +998,7 @@ window.va('beforeSend', function (event) {
      <span class="vid-play"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="#FFFFFF"/></svg></span>
     </a>
     <h3 class="vid-title">Reliable, cost efficient movers</h3>
-    <p class="vid-meta">Testimonial &middot; 0:47 &middot; <a href="https://www.youtube.com/shorts/0EZQcq_Sas0" target="_blank" rel="noopener">Watch on YouTube</a></p>
+    <p class="vid-meta">Testimonial, 0:47, <a href="https://www.youtube.com/shorts/0EZQcq_Sas0" target="_blank" rel="noopener">Watch on YouTube</a></p>
    </li>
    <li class="vid" data-type="HOW IT WORKS">
     <a class="vid-frame" href="https://www.youtube.com/shorts/E6kZXgYrQpk" data-yt="E6kZXgYrQpk" target="_blank" rel="noopener" aria-label="Play video: Malume let him down. Again. (how it works, 2 minutes 1 seconds)">
@@ -1021,7 +1006,7 @@ window.va('beforeSend', function (event) {
      <span class="vid-play"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z" fill="#FFFFFF"/></svg></span>
     </a>
     <h3 class="vid-title">Malume let him down. Again.</h3>
-    <p class="vid-meta">How it works &middot; with AYANDA &middot; 2:01 &middot; <a href="https://www.youtube.com/shorts/E6kZXgYrQpk" target="_blank" rel="noopener">Watch on YouTube</a></p>
+    <p class="vid-meta">How it works, with AYANDA, 2:01, <a href="https://www.youtube.com/shorts/E6kZXgYrQpk" target="_blank" rel="noopener">Watch on YouTube</a></p>
    </li>
   </ul>
  </div>
@@ -1111,7 +1096,6 @@ window.va('beforeSend', function (event) {
  <div class="container">
   <div class="driver-inner">
    <div class="driver-content">
-    <div class="eyebrow reveal">For Drivers</div>
     <!-- 2026-09-30: the pioneer rule changed [SRC backend src/utils/pioneerStatus.js PIONEER_DRIVER_LIMIT
          200, FREE_JOB_LIMIT 2]. The first 200 verified drivers to complete a delivery pay no commission
          on their first 2 completed jobs; a place among the 200 is taken by completing a first delivery,
@@ -1126,31 +1110,28 @@ window.va('beforeSend', function (event) {
          exists in backend src]. The promotion is stated in the perk below, not here.
          2026-11-04: the pioneer offer ENDED [SRC backend src/utils/pioneerStatus.js PIONEER_OFFER_ENDED_AT
          2026-11-04T00:00:00+02:00]: every job carries the 20% commission, and its perk is gone. -->
-    <h2 class="h2 reveal d1" id="driver-heading">Put your vehicle to work<br><span style="color:var(--g)">at the price you set.</span></h2>
-    <p class="sub reveal d2">If you own a bakkie, an H100, a panel van or a 4-tonne truck, HALA MOVE can keep it busy, whether you drive it yourself or run a fleet. Go online and nearby jobs come to your phone. You pick the jobs you want and the price you offer, and your share is released when the customer confirms delivery.</p>
+    <h2 class="h2" id="driver-heading">Put your vehicle to work<br><span style="color:var(--g)">at the price you set.</span></h2>
+    <p class="sub">If you own a bakkie, an H100, a panel van or a 4-tonne truck, HALA MOVE can keep it busy, whether you drive it yourself or run a fleet. Go online and nearby jobs come to your phone. You pick the jobs you want and the price you offer, and your share is released when the customer confirms delivery.</p>
 
-    <div class="driver-perks reveal d4">
+    <div class="driver-perks">
      <div class="perk">
-      <div class="perk-check">✓</div>
       <span><strong style="color:var(--t)">HALA MOVE keeps 20% of each job you complete.</strong> Registering is free, there is no monthly fee, and you take as many or as few jobs as you like.</span>
      </div>
      <div class="perk">
-      <div class="perk-check">✓</div>
       <span><strong style="color:var(--t)">Cash out whenever you want</strong> from R50, paid to your bank within 1-2 business days.</span>
      </div>
      <div class="perk">
-      <div class="perk-check">✓</div>
       <span><strong style="color:var(--t)">Fleet owners</strong> access B2B contracts worth R15,000 to R200,000 a month.</span>
      </div>
     </div>
 
-    <div class="reveal d5">
+    <div >
      <a href="https://play.google.com/store/apps/details?id=com.hala.driverapp" class="btn btn-green btn-lg" target="_blank" rel="noopener noreferrer">Get the Driver app on Google Play</a>
-     <p class="cta-sub-text" style="text-align:left">R100 approval fee, taken from your first three payouts · Your documents are checked the moment you submit</p>
+     <p class="cta-sub-text" style="text-align:left">R100 approval fee, taken from your first three payouts. Your documents are checked the moment you submit</p>
     </div>
    </div>
 
-   <div class="calc-box reveal-r d2">
+   <div class="calc-box">
     <div class="calc-title">Earnings Calculator</div>
     <div class="calc-input-group">
      <div class="calc-input-label"><span>Jobs per day</span><span id="jobs-val" style="color:var(--g);font-weight:600">5 jobs</span></div>
@@ -1182,33 +1163,29 @@ window.va('beforeSend', function (event) {
  <div class="container">
   <div class="biz-inner">
    <div>
-    <div class="eyebrow reveal">For Business</div>
-    <h2 class="h2 reveal d1" id="biz-heading">Every delivery tracked,<br>all of it on one invoice.</h2>
-    <p class="sub reveal d2" style="margin-bottom:36px">Construction firms, medical suppliers, online shops, retailers, universities and manufacturers across KZN can move their goods with HALA MOVE on a formal contract. You see every vehicle live, on-time performance is measured on each delivery, and CO2 reporting is included, from R5,000 a month.</p>
+    <h2 class="h2" id="biz-heading">Every delivery tracked,<br>all of it on one invoice.</h2>
+    <p class="sub" style="margin-bottom:36px">Construction firms, medical suppliers, online shops, retailers, universities and manufacturers across KZN can move their goods with HALA MOVE on a formal contract. You see every vehicle live, on-time performance is measured on each delivery, and CO2 reporting is included, from R5,000 a month.</p>
 
-    <div class="biz-features reveal d3">
+    <div class="biz-features">
      <div class="biz-feat">
-      <div class="biz-feat-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--g)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/><line x1="2" y1="20" x2="22" y2="20"/></svg></div>
       <div><h4>Live Operations Dashboard</h4><p>See every vehicle on a live map, with each job's status, the driver's name, the arrival time and the proof-of-delivery photo.</p></div>
      </div>
      <div class="biz-feat">
-      <div class="biz-feat-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--g)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12l2 2 4-4"/></svg></div>
       <div><h4>Accountability Built In</h4><p>Live tracking, and a delivery photo timestamped by our servers, on every job.</p></div>
      </div>
      <div class="biz-feat">
-      <div class="biz-feat-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--g)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22c2.67-3.33 4.8-7.17 8-9 2 1 4 2 6 1 3-1.5 4-5 4-8-3 0-6.5 1-8 4-1.5 3-1 6 0 8"/><path d="M2 22l8-8"/></svg></div>
       <div><h4>Carbon Report for ESG</h4><p>Monthly CO2 footprint data per vehicle, per route and per delivery, exportable for your ESG reporting.</p></div>
      </div>
     </div>
 
-    <div class="reveal d4">
-     <a href="/quote" class="btn btn-green btn-lg">Get a Business Quote &rarr;</a>
-     <p class="cta-sub-text" style="text-align:left"><a href="mailto:contact@halamove.co.za">contact@halamove.co.za</a> · We reply within two business days</p>
+    <div >
+     <a href="/quote" class="btn btn-green btn-lg">Get a Business Quote</a>
+     <p class="cta-sub-text" style="text-align:left"><a href="mailto:contact@halamove.co.za">contact@halamove.co.za</a>. We reply within two business days</p>
     </div>
    </div>
 
    <div>
-    <div class="reveal-r d1">
+    <div >
      <div class="biz-sla">
       <div class="biz-sla-title">Business contracts at a glance</div>
       <div class="sla-row"><span class="sla-label">On-time performance</span><span class="sla-val">Measured on every delivery</span></div>
@@ -1277,7 +1254,7 @@ window.va('beforeSend', function (event) {
    </div>
   </div>
   <div class="footer-bottom">
-   <span>© 2026 PROFITSAGE (PTY) LTD trading as HALA MOVE · Made in South Africa 🇿🇦</span>
+   <span>© 2026 PROFITSAGE (PTY) LTD trading as HALA MOVE. Made in South Africa</span>
    <div class="footer-bottom-links">
     <a href="/privacy">Privacy</a>
     <a href="/terms">Terms</a>
@@ -1289,7 +1266,7 @@ window.va('beforeSend', function (event) {
 
 <!-- STICKY DOWNLOAD BAR (mobile only) -->
 <div class="sticky-download" id="stickyDownload" aria-label="Download HALA MOVE">
-  <span>HALA MOVE · Free</span>
+  <span>HALA MOVE. Free</span>
   <a href="/download">Download Now</a>
 </div>
 

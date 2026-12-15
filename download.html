@@ -144,46 +144,15 @@ a { color: inherit; text-decoration: none; }
   position: relative;
   z-index: 1;
 }
-.live-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
-  background: rgba(92, 181, 88, 0.12);
-  border: 1px solid rgba(92, 181, 88, 0.4);
-  border-radius: 100px;
-  font-size:14px;
-  font-weight: 600;
-  color: var(--gl);
-  margin-bottom: 24px;
-  letter-spacing:.06em;
-  text-transform: uppercase;
-}
-.live-badge::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  background: var(--g);
-  border-radius: 50%;
-  animation: pulse 2s ease-in-out infinite;
-}
-@keyframes pulse {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(92, 181, 88, 0.7); }
-  50% { opacity: 0.6; box-shadow: 0 0 0 8px rgba(92, 181, 88, 0); }
-}
+.live-note { display:block; color: var(--g); font-size:15px; font-weight:600; margin-bottom:16px; }
+
 .hero h1 {
   font-size: clamp(32px, 6vw, 64px);
   margin-bottom: 20px;
-  background: linear-gradient(135deg, #FFFFFF 0%, #B0B0B0 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color:#FFFFFF;
 }
 .hero h1 .accent {
-  background: linear-gradient(135deg, var(--gl) 0%, var(--g) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color:var(--g);
 }
 .hero-sub {
   font-size: clamp(17px, 2vw, 19px);
@@ -222,7 +191,7 @@ a { color: inherit; text-decoration: none; }
 .card {
   background: var(--s2);
   border: 1px solid var(--b);
-  border-radius: 24px;
+  border-radius:999px;
   padding: 36px 32px;
   transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
   position: relative;
@@ -240,7 +209,7 @@ a { color: inherit; text-decoration: none; }
   transition: opacity 0.3s;
 }
 .card:hover {
-  transform: translateY(-4px);
+  
   border-color: var(--b2);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
 }
@@ -320,10 +289,10 @@ a { color: inherit; text-decoration: none; }
 .card-driver .cta-btn {
   background: var(--g);
   color: var(--bg);
-  box-shadow: 0 6px 20px rgba(92, 181, 88, 0.3);
+  
 }
 .cta-btn:hover {
-  transform: translateY(-2px);
+  
   filter: brightness(1.1);
 }
 .cta-btn:active { transform: translateY(0); }
@@ -379,7 +348,7 @@ a { color: inherit; text-decoration: none; }
 .install {
   background: var(--s2);
   border: 1px solid var(--b);
-  border-radius: 24px;
+  border-radius:999px;
   padding: 48px 40px;
   margin-bottom: 48px;
 }
@@ -445,7 +414,7 @@ a { color: inherit; text-decoration: none; }
   text-align: center;
   padding: 32px 24px;
   border: 1px solid var(--b);
-  border-radius: 24px;
+  border-radius:999px;
   background: rgba(92, 181, 88, 0.05);
   margin-bottom: 48px;
 }
@@ -570,13 +539,13 @@ window.va('beforeSend', function (event) {
 
 <section class="hero">
   <div class="hero-inner">
-    <div class="live-badge">Live in Durban · Free</div>
+    <div class="live-note">Live in Durban. Free</div>
     <h1>The future of South African logistics starts <span class="accent">here.</span></h1>
     <p class="hero-sub">HALA MOVE is the real-time offers marketplace where verified drivers compete for your delivery, and you pick the price that's right for you.</p>
     <div class="hero-meta">
       <span class="hero-meta-item">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"/></svg>
-        Durban first · expanding nationally
+        Durban first. expanding nationally
       </span>
       <span class="hero-meta-item">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
@@ -595,7 +564,6 @@ window.va('beforeSend', function (event) {
 
     <!-- DRIVER CARD -->
     <article class="card card-driver">
-      <div class="card-icon">D</div>
       <h2>HALA MOVE for Drivers</h2>
       <p class="card-tagline">Pick the jobs you want and get paid when they are delivered.</p>
       <div class="card-badges">
@@ -622,13 +590,12 @@ window.va('beforeSend', function (event) {
         <li>Registering is free, and HALA MOVE&rsquo;s commission is 20% of every job. If you are approved on or after 1 December 2026, R100 for your document checks comes off your first three payouts.</li>
       </ul>
       <div class="card-meta">
-        <span>Free · Android &amp; iPhone · Updates automatically</span>
+        <span>Free. Android &amp; iPhone. Updates automatically</span>
       </div>
     </article>
 
     <!-- CUSTOMER CARD -->
     <article class="card card-customer">
-      <div class="card-icon">C</div>
       <h2>HALA MOVE for Customers</h2>
       <p class="card-tagline">Post your move. Watch offers roll in. Pick the one that's right for you.</p>
       <div class="card-badges">
@@ -656,7 +623,7 @@ window.va('beforeSend', function (event) {
         <li>Free to download, and you pay only for the moves you book</li>
       </ul>
       <div class="card-meta">
-        <span>Free · Android &amp; iPhone · Updates automatically</span>
+        <span>Free. Android &amp; iPhone. Updates automatically</span>
       </div>
     </article>
 
@@ -716,11 +683,11 @@ window.va('beforeSend', function (event) {
     <div class="store-badges">
       <span class="store-badge">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
-        On the App Store · iPhone
+        On the App Store. iPhone
       </span>
       <span class="store-badge">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 20.6 12 12.2l2.5 2.5-8.4 8.4a1.8 1.8 0 0 1-2.5-2.5zM14.9 9.6 3.6 3.4a1.8 1.8 0 0 1 2.5-2.5l8.8 8.7zM17.4 12.1l3.4-1.8a1.8 1.8 0 0 1 0 3.4l-3.4-1.6z"/></svg>
-        On Google Play · Android
+        On Google Play. Android
       </span>
     </div>
   </div>
@@ -750,7 +717,7 @@ window.va('beforeSend', function (event) {
 
   // The copy-link clipboard block lived here (2026-07-16: REMOVED with the APK CTAs it served).
   // It existed to copy a raw expo.dev .apk artifact URL so it could be pasted into WhatsApp. There
-  // is no URL to copy now — Google Play is the link, and it is a badge you tap. The #toast element
+  // is no URL to copy now - Google Play is the link, and it is a badge you tap. The #toast element
   // and its CSS went with it: they were used by nothing else.
 
   // Smooth scroll for anchor links

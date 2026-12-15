@@ -103,7 +103,7 @@ function prove(state) {
     ['the shared rules dropped from the FAQ', page('faq.html', (s) => s.replace('<link rel="stylesheet" href="/assets/float.css">', ''))],
     ['the shared rules linked before the page\'s own', page('about.html', (s) => s.replace('<link rel="stylesheet" href="/assets/float.css">', '').replace('<head>', '<head><link rel="stylesheet" href="/assets/float.css">'))],
     ['the inline script taken off the terms page', page('terms.html', (s) => s.replace(SCRIPT, ''))],
-    ['the home page bouncing forever again', page('index.html', (s) => s.replace('waBounce 2s ease-in-out 3s 2', 'waBounce 2s ease-in-out 3s infinite'))],
+    ['the home page bouncing forever again', page('index.html', (s) => s.replace('.wa-float{position:fixed;', '.wa-float{animation:waBounce 2s ease-in-out 3s infinite;position:fixed;'))],
     ['the old stacked seat put back on the home page', page('index.html', (s) => s.replace('@media(max-width:768px){', '@media(max-width:768px){.wa-float{bottom:128px!important;right:16px}'))],
     ['the button no longer hidden on the first screen', css((s) => s.replace('.wa-later .wa-float { opacity: 0; visibility: hidden; pointer-events: none;', '.wa-later .wa-float {'))],
     ['the pill back on a phone', css((s) => s.replace('width: 48px;', ''))],

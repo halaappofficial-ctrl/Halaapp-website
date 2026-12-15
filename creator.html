@@ -47,8 +47,8 @@ body { background: var(--bg); color: var(--t); font-family:var(--body); line-hei
 h1 { font-family:var(--disp); font-weight:600; letter-spacing:-.018em; line-height:1.1; }
 a { color: inherit; text-decoration: none; }
 main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 48px 24px; position: relative; overflow: hidden; }
-.card { position: relative; z-index: 1; background: var(--s2); border: 1px solid var(--b); border-radius: 24px; padding: 40px 32px; max-width: 460px; width: 100%; text-align: center; }
-.badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background: var(--glow); border: 1px solid rgba(92,181,88,.4); border-radius: 100px; font-size:14px; font-weight: 600; color: var(--g); margin-bottom: 20px; letter-spacing:.06em; text-transform: uppercase; }
+.card { position: relative; z-index: 1; background: var(--s2); border: 1px solid var(--b); border-radius:999px; padding: 40px 32px; max-width: 460px; width: 100%; text-align: center; }
+.invite-note { display:block; color: var(--g); font-size:15px; font-weight:600; margin-bottom:12px; }
 h1 { font-size: clamp(28px, 6vw, 40px); margin-bottom: 12px;letter-spacing:-.018em;line-height:1.1;text-wrap:balance}
 h1 .accent { color: var(--g); }
 .sub { color: var(--t2); font-size:17px; margin-bottom: 28px; }
@@ -64,7 +64,7 @@ h1 .accent { color: var(--g); }
 .copy-hint { font-size:13px; color: var(--t3); margin-bottom: 24px; }
 .cta-btn { display: block; width: 100%; padding: 16px 24px; border-radius: 14px; font-family:var(--body); font-weight:600; font-size:17px; text-align: center; background: var(--g); color: #0A0A0A; border: none; cursor: pointer; transition: transform 0.15s, filter 0.2s; margin-bottom: 10px; }
 .cta-btn.secondary { background: var(--s3); color: var(--t); border: 1px solid var(--b2); }
-.cta-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.cta-btn:hover {  filter: brightness(1.1); }
 .steps { counter-reset: s; text-align: left; margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--b); }
 .steps li { list-style: none; color: var(--t2); font-size:14px; padding: 7px 0 7px 30px; position: relative; }
 .steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 0; top: 7px; width: 20px; height: 20px; border-radius: 50%; background: var(--glow); color: var(--g); font-size: 12px; font-weight:600; display: flex; align-items: center; justify-content: center; font-family:var(--disp);letter-spacing:-.006em}
@@ -72,7 +72,7 @@ h1 .accent { color: var(--g); }
 footer { border-top: 1px solid var(--b); padding: 24px; text-align: center; color: var(--t3); font-size:13px; }
 .toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--g); color: #0A0A0A; padding: 14px 24px; border-radius: 100px; font-weight:600; font-size:15px; opacity: 0; transition: opacity 0.3s, transform 0.3s; z-index: 1000; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-@media (max-width: 640px) { main { padding: 20px 16px 40px; } .card { padding: 28px 22px; } .badge { margin-bottom: 14px; } .sub { margin-bottom: 20px; font-size: 15px; } .copy-hint { margin-bottom: 18px; } }
+@media (max-width: 640px) { main { padding: 20px 16px 40px; } .card { padding: 28px 22px; } .invite-note { margin-bottom: 10px; } .sub { margin-bottom: 20px; font-size: 15px; } .copy-hint { margin-bottom: 18px; } }
 </style>
 <!-- Vercel Web Analytics: page counts with no cookie. Codes in personal links and every query value except campaign tags are removed before anything is sent. -->
 <script>
@@ -133,20 +133,20 @@ window.va('beforeSend', function (event) {
 </nav>
 <main>
   <div class="card">
-    <div class="badge" id="badge">Creator code</div>
+    <div class="invite-note" id="badge">Creator code</div>
     <h1 id="headline">Moving, <span class="accent">on demand.</span></h1>
     <p class="sub" id="sub">Post what you need moved. Identity-verified drivers with bakkies, vans and trucks send offers. You choose, you track it live, and your payment is held in escrow and released to the driver when you confirm delivery, or automatically 24 hours after the driver&rsquo;s delivery photo. <strong>Use this code when you sign up.</strong></p>
     <div class="code-label" id="codeLabel">Your code</div>
     <div class="code-card" id="codeCard" role="button" tabindex="0"><span class="code-text" id="codeText">...</span></div>
     <p class="copy-hint" id="copyHint">Tap the code to copy it</p>
-    <a class="cta-btn" id="getBtn" href="/get">Get the customer app &rarr;</a>
-    <a class="cta-btn secondary" id="driveBtn" href="/drive">Drive with HALA MOVE &rarr;</a>
+    <a class="cta-btn" id="getBtn" href="/get">Get the customer app</a>
+    <a class="cta-btn secondary" id="driveBtn" href="/drive">Drive with HALA MOVE</a>
     <ul class="steps">
       <li>Install the app for your phone (the buttons above pick the right store)</li>
       <li>Sign up and paste the code in the "Referral code" field</li>
       <li>Post your first move, or as a driver upload your documents to get verified</li>
     </ul>
-    <p class="fine">Already have the app? <a id="openCust" href="/invite/" style="text-decoration:underline">Open it with this code</a> &middot; drivers <a id="openDrv" href="/driver-invite/" style="text-decoration:underline">here</a>.</p>
+    <p class="fine">Already have the app? <a id="openCust" href="/invite/" style="text-decoration:underline">Open it with this code</a>, drivers <a id="openDrv" href="/driver-invite/" style="text-decoration:underline">here</a>.</p>
   </div>
 </main>
 <footer>&copy; 2026 PROFITSAGE (PTY) LTD trading as HALA MOVE. Built in South Africa.</footer>
