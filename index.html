@@ -525,7 +525,8 @@ footer{background:var(--bg2);border-top:1px solid var(--b);padding:64px 0 0}
 @media print{.wa-float,.scroll-top{display:none!important}}
 /* STUDIO PASS (2026-12-15). Every word and every section stays; the template furniture goes.
    1. The vehicles float on the page itself: cut out of their white backdrop (images/vehicles/<name>.v2-*), no panel
-      behind them, a soft shadow on an implied floor, a slow rise and fall (3px, 8 s) and a slight turn (3deg, 12 s)
+      behind them, a soft shadow on an implied floor, a hover like a craft holding station: a rise and fall of 12px
+      every 4.6 s (8px on phones), the floor shadow tightening as it lifts, and a turn of 6deg every 9 s,
       on the vehicle in view only, until the visitor presses pause (the button stays a pause button while it floats,
       WCAG 2.2.2).
       A pointer adds at most 1.5deg. Phones get the rise and fall only. Reduced motion keeps it still. The pictures never react like a button: no pointer cursor, no press.
@@ -552,15 +553,16 @@ footer{background:var(--bg2);border-top:1px solid var(--b);padding:64px 0 0}
 .rail-arrow{background:rgba(255,255,255,.1);color:#F4F5F6;box-shadow:none}
 .rail-arrow:hover{background:rgba(255,255,255,.18)}
 .rail-arrow:focus-visible{outline-color:#F4F5F6}
-@keyframes veh-float{0%,100%{translate:0 3px}50%{translate:0 -3px}}
-@keyframes veh-turn{0%,100%{rotate:y -3deg}50%{rotate:y 3deg}}
-@keyframes veh-shadow{0%,100%{transform:translateX(-50%) scale(1);opacity:1}50%{transform:translateX(-50%) scale(.93);opacity:.8}}
+@keyframes veh-float{0%,100%{translate:0 var(--veh-lift,12px)}50%{translate:0 calc(var(--veh-lift,12px) * -1)}}
+@keyframes veh-turn{0%,100%{rotate:y -6deg}50%{rotate:y 6deg}}
+@keyframes veh-shadow{0%,100%{transform:translateX(-50%) scale(1);opacity:1}50%{transform:translateX(-50%) scale(.78);opacity:.5}}
 @media(prefers-reduced-motion:no-preference){
- .rail.is-live .rail-card.is-active .rail-pic img{animation:veh-float 8s cubic-bezier(.37,0,.63,1) infinite paused,veh-turn 12s cubic-bezier(.37,0,.63,1) infinite paused}
- .rail.is-live .rail-card.is-active .rail-pic::after{animation:veh-shadow 8s cubic-bezier(.37,0,.63,1) infinite paused}
+ .rail.is-live .rail-card.is-active .rail-pic img{animation:veh-float 4.6s cubic-bezier(.45,0,.55,1) infinite paused,veh-turn 9s cubic-bezier(.45,0,.55,1) infinite paused}
+ .rail.is-live .rail-card.is-active .rail-pic::after{animation:veh-shadow 4.6s cubic-bezier(.45,0,.55,1) infinite paused}
  .stage.is-moving .rail.is-live .rail-card.is-active .rail-pic img,.stage.is-moving .rail.is-live .rail-card.is-active .rail-pic::after{animation-play-state:running}
 }
 @media(hover:none),(max-width:599px){.rail.is-live .rail-card.is-active .rail-pic img{animation-name:veh-float}}
+@media(max-width:599px){.rail-pic img{--veh-lift:8px}}
 
 /* the record and the furniture of the sections below */
 .eyebrow{font-size:.9375rem;font-weight:400;letter-spacing:0;text-transform:none;color:var(--t2,#A3A8AF)}
