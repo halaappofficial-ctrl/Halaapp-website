@@ -25,7 +25,7 @@ const TELLS = [
   ['purple or violet', /#(7c3aed|8b5cf6|a855f7|6d28d9|9333ea|6366f1|4f46e5)\b|violet|purple/gi, 0],
   ['gradient text (headline gradient)', /background-clip:\s*text|-webkit-background-clip:\s*text/g, 0],
   ['linear/radial gradient fill', /(linear|radial|conic)-gradient\(/g, 3],
-  ['glow shadow (coloured, blurred > 20px)', /-?\d+px -?\d+px (2[1-9]|[3-9]\d|\d{3})px(?: -?\d+px)? rgba\((?!0,\s*0,\s*0)(?!255,\s*255,\s*255,\s*\.0)/g, 0],
+  ['glow shadow (coloured, blurred > 20px)', /-?\d+(?:px)? -?\d+(?:px)? (2[1-9]|[3-9]\d|\d{3})px(?: -?\d+px)? rgba\((?!0,\s*0,\s*0)(?!255,\s*255,\s*255,\s*\.0)/g, 0],
   ['glass blur (backdrop-filter)', /backdrop-filter/g, 1],
   ['blur orb (filter: blur on a decoration)', /filter:\s*blur\(\s*([2-9]\d|\d{3})px/g, 0],
   ['dot grid background', /radial-gradient\([^)]*\b1px[^)]*\)[^;}]*background-size/g, 0],
@@ -44,6 +44,44 @@ const TELLS = [
   ['animated arrow', /@keyframes\s+\w*(arrow|nudge|bounce)\w*/gi, 0],
   ['big radius (>= 20px, not a circle or pill)', /border-radius:\s*(2\d|3[0-57-9])px/g, 0],
 ];
+
+const PROVE = args.includes('--prove');
+const unknown = args.filter((a) => a.startsWith('--') && !['--report', '--prove'].includes(a));
+if (unknown.length) { console.log('FAIL: unknown flag ' + unknown.join(' ')); process.exit(2); }
+const clean = (raw) => raw.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(-webkit-)?mask-image:[^;}]*/g, '').replace(/repeating-linear-gradient\(/g, 'dashes(').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '').replace(/\breal[- ]time\b/gi, 'live');
+const kinds = (raw) => TELLS.filter(([, re, limit]) => (clean(raw).match(re) || []).length > limit).map(([n]) => n);
+if (PROVE) {
+  // Each break puts one tell back into the clean home page; the check must name exactly that tell.
+  const home = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+  if (kinds(home).length) { console.log('FAIL PROVE: index.html is not clean to start from'); process.exit(1); }
+  const add = (html) => home.replace('</body>', html + '</body>');
+  const css = (rule) => home.replace('</style>', rule + '</style>');
+  const BREAKS = [
+    ['em or en dash in text', add('<p>fast \u2014 safe</p>')],
+    ['emoji', add('<p>Fast \u{1F680}</p>')],
+    ['italic serif word in a heading', add('<h2>Move <em>freely</em></h2>')],
+    ['gradient text (headline gradient)', css('.x{background-clip:text}')],
+    ['glow shadow (coloured, blurred > 20px)', css('.x{box-shadow:0 10px 40px rgba(92,181,88,.4)}')],
+    ['coloured left stripe', css('.x{border-left:3px solid #5CB558}')],
+    ['pulsing dot', css('@keyframes pulse{to{opacity:0}}')],
+    ['fade-in on scroll', add('<div class="reveal">x</div>')],
+    ['arrow glyph on a button', add('<a class="btn" href="/">Go &rarr;</a>')],
+    ['checkmark bullets', add('<p>\u2713 done</p>')],
+    ['middle dot between words', add('<p>a &middot; b</p>')],
+    ['eyebrow label above headings', add('<div class="eyebrow">x</div>')],
+    ['numbered sections (01 02 03)', add('<div>01</div>')],
+    ['hover lift (translateY on hover)', css('.x:hover{transform:translateY(-4px)}')],
+    ['big radius (>= 20px, not a circle or pill)', css('.x{border-radius:24px}')],
+    ['the word "real" as a selling word', add('<p>Real people.</p>')],
+  ];
+  let ok = 0;
+  for (const [name, page] of BREAKS) {
+    const k = kinds(page);
+    if (k.includes(name)) ok++; else console.log(`  FAIL PROVE: "${name}" stayed green`);
+  }
+  console.log(`  PROVE: ${ok}/${BREAKS.length} breaks turn the check red`);
+  if (ok !== BREAKS.length) process.exit(1);
+}
 
 let failed = 0;
 for (const f of files) {
