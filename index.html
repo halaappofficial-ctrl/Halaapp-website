@@ -526,7 +526,8 @@ footer{background:var(--bg2);border-top:1px solid var(--b);padding:64px 0 0}
 /* STUDIO PASS (2026-12-15). Every word and every section stays; the template furniture goes.
    1. The vehicles float on the page itself: cut out of their white backdrop (images/vehicles/<name>.v2-*), no panel
       behind them, a soft shadow on an implied floor, a slow rise and fall (3px, 8 s) and a slight turn (3deg, 12 s)
-      on the vehicle in view only, while the stage plays: pause, a swipe or the end of the tour stills it (WCAG 2.2.2).
+      on the vehicle in view only, until the visitor presses pause (the button stays a pause button while it floats,
+      WCAG 2.2.2).
       A pointer adds at most 1.5deg. Phones get the rise and fall only. Reduced motion keeps it still. The pictures never react like a button: no pointer cursor, no press.
    2. Information sits on the page, grouped by space and a hairline rule: no charcoal cards, no hover lifts, no
       tinted icon tiles. One radius (8px) for controls; photographs and records are square.
@@ -573,6 +574,8 @@ footer{background:var(--bg2);border-top:1px solid var(--b);padding:64px 0 0}
 .calc-result{border-radius:8px}
 .cta-badge{border-radius:8px}
 .vid-frame{border-radius:0}
+.steps-line,.step::before{display:none!important}
+.calc-title,.calc-result-label,.biz-sla-title,.footer-col h4{letter-spacing:0;text-transform:none;font-size:.9375rem}
 
 </style>
 <link rel="stylesheet" href="/assets/float.css">
@@ -1370,13 +1373,16 @@ if(sl){
  const held = () => holds.hover || holds.focus || holds.touch || holds.away || holds.hidden;
  const paint = () => { const d = dots[shown]; if(d && d.firstChild) d.firstChild.style.setProperty('--p', String(Math.min(1, elapsed / SLIDE_MS))); };
  const label = { pause: 'Pause the vehicles', play: 'Play the vehicles', replay: 'Play the vehicles again' };
+ // still: the visitor pressed pause (or asked for reduced motion). The vehicle in view keeps floating after a swipe or the
+ // end of the tour, so while it floats the button stays a pause button: one press stops everything (WCAG 2.2.2).
+ let still = reduce;
  const setPlay = (on) => {
   playing = on;
-  if(on) ended = false;
-  const st = on ? 'pause' : (ended ? 'replay' : 'play');
+  if(on){ ended = false; still = false; }
+  const st = (on || !still) ? 'pause' : (ended ? 'replay' : 'play');
   if(play){ play.setAttribute('data-state', st); play.setAttribute('aria-label', label[st]); }
   if(ctrl) ctrl.classList.toggle('is-playing', on);
-  stage.classList.toggle('is-moving', on);   // the vehicle floats only while the stage plays: pause, a swipe or the end of the tour stills it (WCAG 2.2.2)
+  stage.classList.toggle('is-moving', !still);
   if(on && !raf){ prevT = 0; raf = requestAnimationFrame(tick); }
  };
  function tick(t){
@@ -1419,7 +1425,7 @@ if(sl){
   else if(e.key === 'ArrowLeft'){ e.preventDefault(); takeOver(); go(shown - 1); }
  });
  if(play) play.addEventListener('click', () => {
-  if(playing){ setPlay(false); return; }
+  if(playing || !still){ still = true; setPlay(false); return; }
   target = -1;
   if(shown === last){ go(0); }
   elapsed = 0; setPlay(true);

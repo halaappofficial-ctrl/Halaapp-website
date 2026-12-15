@@ -32,7 +32,7 @@
 //      CATEGORY_VARIANTS (src/constants/vehicleImages.js), mirrored in `vars` below. A size with one way to come has
 //      no strip. Each picture is on disk as webp and jpg and carries a description.
 //      Since 2026-12-15 (studio pass) the pictures are v2: each vehicle cut out of its white backdrop (webp with
-//      transparency, BiRefNet via rembg) so it floats on the dark page with no panel behind it; the v2 jpg fallback is
+//      transparency, ISNet via rembg; cutout-vehicles.py makes them all) so it floats on the dark page with no panel behind it; the v2 jpg fallback is
 //      the same cut-out laid on the page colour. The v1 files stay on disk for anything that still links them.
 //      This gate cannot see a halo round a cut-out; look at the render on a dark background.
 //   9. The vehicles come first (2026-11-24). Of a drawn four-station figure placed above the vehicles: "The
