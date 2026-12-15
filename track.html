@@ -118,6 +118,7 @@ window.va('beforeSend', function (event) {
   <div class="panel">
     <p class="status" id="status"></p>
     <p class="sub" id="eta"></p>
+    <p class="sub" id="onway"></p>
     <p class="sub" id="seen"></p>
 
     <div class="card pin hidden" id="pin">
@@ -332,6 +333,17 @@ window.va('beforeSend', function (event) {
       etaText = etaLine(etaLive);
     }
     $('eta').textContent = etaText;
+
+    // The driver's "I'm on my way" (2026-12-15): sent only while he is coming to the pickup. A time, nothing else.
+    var onWayText = '';
+    if (v.driver_on_way_at) {
+      try {
+        onWayText = 'Driver confirmed at ' + new Date(v.driver_on_way_at).toLocaleTimeString('en-ZA', {
+          timeZone: 'Africa/Johannesburg', hour: '2-digit', minute: '2-digit'
+        }) + ' that they are on the way';
+      } catch (e) { onWayText = 'Driver confirmed they are on the way'; }
+    }
+    $('onway').textContent = onWayText;
 
     var seen = $('seen');
     seen.classList.remove('stale');
