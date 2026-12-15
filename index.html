@@ -523,6 +523,57 @@ footer{background:var(--bg2);border-top:1px solid var(--b);padding:64px 0 0}
 .sticky-download a{background:#5CB558;color:#0A0A0A;padding:10px 24px;border-radius:999px;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap;flex-shrink:0}
 @media(max-width:768px){.sticky-download{display:flex}}
 @media print{.wa-float,.scroll-top{display:none!important}}
+/* STUDIO PASS (2026-12-15). Every word and every section stays; the template furniture goes.
+   1. The vehicles float on the page itself: cut out of their white backdrop (images/vehicles/<name>.v2-*), no panel
+      behind them, a soft shadow on an implied floor, a slow rise and fall (3px, 8 s) and a slight turn (3deg, 12 s)
+      on the vehicle in view only, while the stage plays: pause, a swipe or the end of the tour stills it (WCAG 2.2.2).
+      A pointer adds at most 1.5deg. Phones get the rise and fall only. Reduced motion keeps it still. The pictures never react like a button: no pointer cursor, no press.
+   2. Information sits on the page, grouped by space and a hairline rule: no charcoal cards, no hover lifts, no
+      tinted icon tiles. One radius (8px) for controls; photographs and records are square.
+   3. The small labels above headings keep their words and lose the green capitals. */
+.stage{border-radius:0;background:transparent;overflow:visible}
+.rail{overflow-y:hidden}
+.rail:focus-visible{border-radius:0;outline-offset:2px}
+.rail-card{background:radial-gradient(60% 46% at 50% 70%,rgba(255,255,255,.085) 0%,rgba(255,255,255,.025) 55%,rgba(255,255,255,0) 100%);perspective:1600px}
+.rail-name{color:#F4F5F6}
+.rail-name a:focus-visible{outline-color:#F4F5F6;border-radius:2px}
+.rail-fits{color:#A3A8AF}
+.rail-book,.rail-drive{border-radius:8px}
+.rail-drive{background:transparent;color:#F4F5F6;box-shadow:inset 0 0 0 1px rgba(255,255,255,.32)}
+.rail-drive:hover{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+.rail-book:focus-visible,.rail-drive:focus-visible,.rail-app:focus-visible{outline-color:#F4F5F6}
+.rail-app{color:#C9CDD2}
+.rail-app:hover{color:#fff}
+.rail-pic{position:relative;cursor:default;transform:rotateY(var(--tilt-y,0deg)) rotateX(var(--tilt-x,0deg));transition:transform .7s cubic-bezier(.22,1,.36,1);transform-style:preserve-3d}
+.rail-pic::after{content:'';position:absolute;left:50%;bottom:4.5%;width:min(74%,610px);height:clamp(14px,2.6vw,30px);transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.78),rgba(0,0,0,.42) 55%,rgba(0,0,0,0));z-index:-1;pointer-events:none}
+.rail-pic img,.rail-vars img{mix-blend-mode:normal;-webkit-user-drag:none;user-select:none}
+.rail-vars span{color:#A3A8AF}
+.rail-arrow{background:rgba(255,255,255,.1);color:#F4F5F6;box-shadow:none}
+.rail-arrow:hover{background:rgba(255,255,255,.18)}
+.rail-arrow:focus-visible{outline-color:#F4F5F6}
+@keyframes veh-float{0%,100%{translate:0 3px}50%{translate:0 -3px}}
+@keyframes veh-turn{0%,100%{rotate:y -3deg}50%{rotate:y 3deg}}
+@keyframes veh-shadow{0%,100%{transform:translateX(-50%) scale(1);opacity:1}50%{transform:translateX(-50%) scale(.93);opacity:.8}}
+@media(prefers-reduced-motion:no-preference){
+ .rail.is-live .rail-card.is-active .rail-pic img{animation:veh-float 8s cubic-bezier(.37,0,.63,1) infinite paused,veh-turn 12s cubic-bezier(.37,0,.63,1) infinite paused}
+ .rail.is-live .rail-card.is-active .rail-pic::after{animation:veh-shadow 8s cubic-bezier(.37,0,.63,1) infinite paused}
+ .stage.is-moving .rail.is-live .rail-card.is-active .rail-pic img,.stage.is-moving .rail.is-live .rail-card.is-active .rail-pic::after{animation-play-state:running}
+}
+@media(hover:none),(max-width:599px){.rail.is-live .rail-card.is-active .rail-pic img{animation-name:veh-float}}
+
+/* the record and the furniture of the sections below */
+.eyebrow{font-size:.9375rem;font-weight:400;letter-spacing:0;text-transform:none;color:var(--t2,#A3A8AF)}
+.stats-bar{background:transparent}
+.step,.feat-card,.biz-feat,.industry-card,.biz-sla,.testi-card,.calc-box,.rec-figs li{background:transparent;border:0;border-top:1px solid var(--b);border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
+.step:hover,.feat-card:hover,.biz-feat:hover,.industry-card:hover,.testi-card:hover{transform:none;box-shadow:none;border-color:var(--b);background:transparent}
+.rec-figs li{align-items:flex-start;text-align:left}
+.step-num,.feat-icon,.biz-feat-icon{background:none;border:0;border-radius:0;width:auto;height:auto;justify-content:flex-start}
+.step-num{color:var(--t2,#A3A8AF);font-size:.9375rem}
+.testi-badge{background:none;border:0;padding:0;letter-spacing:0;text-transform:none;font-weight:400}
+.calc-result{border-radius:8px}
+.cta-badge{border-radius:8px}
+.vid-frame{border-radius:0}
+
 </style>
 <link rel="stylesheet" href="/assets/float.css">
 <script>/* float.css: on a phone the WhatsApp button shows once the reader scrolls past the first screen */(function(r){function c(){r.classList.toggle('wa-later',(window.scrollY||0)<=400)}c();window.addEventListener('scroll',c,{passive:true})}(document.documentElement));</script>
@@ -635,13 +686,13 @@ window.va('beforeSend', function (event) {
     </div>
     <a class="rail-app" href="/get?s=web-hero-sbak" data-desk="/download">or get the app</a>
     <picture class="rail-pic">
-     <source type="image/webp" srcset="/images/vehicles/half_ton.v1-480.webp 480w, /images/vehicles/half_ton.v1-800.webp 800w, /images/vehicles/half_ton.v1-1200.webp 1200w, /images/vehicles/half_ton.v1-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
-     <img src="/images/vehicles/half_ton.v1-1200.jpg" width="1200" height="600" alt="A white half-ton bakkie" fetchpriority="high" decoding="async">
+     <source type="image/webp" srcset="/images/vehicles/half_ton.v2-480.webp 480w, /images/vehicles/half_ton.v2-800.webp 800w, /images/vehicles/half_ton.v2-1200.webp 1200w, /images/vehicles/half_ton.v2-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
+     <img src="/images/vehicles/half_ton.v2-1200.jpg" width="1200" height="600" alt="A white half-ton bakkie" fetchpriority="high" decoding="async">
     </picture>
     <ul class="rail-vars">
-     <li><picture><source type="image/webp" srcset="/images/vehicles/half_ton.v1-480.webp"><img src="/images/vehicles/half_ton.v1-480.jpg" width="480" height="240" alt="A white half-ton bakkie, open" decoding="async"></picture><span aria-hidden="true">Open</span></li>
-     <li><picture><source type="image/webp" srcset="/images/vehicles/half_ton_canopy.v1-480.webp"><img src="/images/vehicles/half_ton_canopy.v1-480.jpg" width="480" height="240" alt="A white half-ton bakkie with a canopy" decoding="async"></picture><span aria-hidden="true">Canopy</span></li>
-     <li><picture><source type="image/webp" srcset="/images/vehicles/half_ton_trailer.v1-480.webp"><img src="/images/vehicles/half_ton_trailer.v1-480.jpg" width="480" height="240" alt="A white half-ton bakkie towing a trailer" decoding="async"></picture><span aria-hidden="true">Trailer</span></li>
+     <li><picture><source type="image/webp" srcset="/images/vehicles/half_ton.v2-480.webp"><img src="/images/vehicles/half_ton.v2-480.jpg" width="480" height="240" alt="A white half-ton bakkie, open" decoding="async"></picture><span aria-hidden="true">Open</span></li>
+     <li><picture><source type="image/webp" srcset="/images/vehicles/half_ton_canopy.v2-480.webp"><img src="/images/vehicles/half_ton_canopy.v2-480.jpg" width="480" height="240" alt="A white half-ton bakkie with a canopy" decoding="async"></picture><span aria-hidden="true">Canopy</span></li>
+     <li><picture><source type="image/webp" srcset="/images/vehicles/half_ton_trailer.v2-480.webp"><img src="/images/vehicles/half_ton_trailer.v2-480.jpg" width="480" height="240" alt="A white half-ton bakkie towing a trailer" decoding="async"></picture><span aria-hidden="true">Trailer</span></li>
     </ul>
    </li>
    <li class="rail-card" aria-roledescription="slide" aria-label="2 of 5">
@@ -653,13 +704,13 @@ window.va('beforeSend', function (event) {
     </div>
     <a class="rail-app" href="/get?s=web-hero-lbak" data-desk="/download">or get the app</a>
     <picture class="rail-pic">
-     <source type="image/webp" srcset="/images/vehicles/one_ton.v1-480.webp 480w, /images/vehicles/one_ton.v1-800.webp 800w, /images/vehicles/one_ton.v1-1200.webp 1200w, /images/vehicles/one_ton.v1-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
-     <img src="/images/vehicles/one_ton.v1-1200.jpg" width="1200" height="600" alt="A white one-ton single cab bakkie" loading="lazy" decoding="async">
+     <source type="image/webp" srcset="/images/vehicles/one_ton.v2-480.webp 480w, /images/vehicles/one_ton.v2-800.webp 800w, /images/vehicles/one_ton.v2-1200.webp 1200w, /images/vehicles/one_ton.v2-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
+     <img src="/images/vehicles/one_ton.v2-1200.jpg" width="1200" height="600" alt="A white one-ton single cab bakkie" loading="lazy" decoding="async">
     </picture>
     <ul class="rail-vars">
-     <li><picture><source type="image/webp" srcset="/images/vehicles/one_ton.v1-480.webp"><img src="/images/vehicles/one_ton.v1-480.jpg" width="480" height="240" alt="A white one-ton bakkie, open" loading="lazy" decoding="async"></picture><span aria-hidden="true">Open</span></li>
-     <li><picture><source type="image/webp" srcset="/images/vehicles/one_ton_canopy.v1-480.webp"><img src="/images/vehicles/one_ton_canopy.v1-480.jpg" width="480" height="240" alt="A white one-ton bakkie with a canopy" loading="lazy" decoding="async"></picture><span aria-hidden="true">Canopy</span></li>
-     <li><picture><source type="image/webp" srcset="/images/vehicles/double_cab_trailer.v1-480.webp"><img src="/images/vehicles/double_cab_trailer.v1-480.jpg" width="480" height="240" alt="A white double cab bakkie towing a trailer" loading="lazy" decoding="async"></picture><span aria-hidden="true">Trailer</span></li>
+     <li><picture><source type="image/webp" srcset="/images/vehicles/one_ton.v2-480.webp"><img src="/images/vehicles/one_ton.v2-480.jpg" width="480" height="240" alt="A white one-ton bakkie, open" loading="lazy" decoding="async"></picture><span aria-hidden="true">Open</span></li>
+     <li><picture><source type="image/webp" srcset="/images/vehicles/one_ton_canopy.v2-480.webp"><img src="/images/vehicles/one_ton_canopy.v2-480.jpg" width="480" height="240" alt="A white one-ton bakkie with a canopy" loading="lazy" decoding="async"></picture><span aria-hidden="true">Canopy</span></li>
+     <li><picture><source type="image/webp" srcset="/images/vehicles/double_cab_trailer.v2-480.webp"><img src="/images/vehicles/double_cab_trailer.v2-480.jpg" width="480" height="240" alt="A white double cab bakkie towing a trailer" loading="lazy" decoding="async"></picture><span aria-hidden="true">Trailer</span></li>
     </ul>
    </li>
    <li class="rail-card" aria-roledescription="slide" aria-label="3 of 5">
@@ -671,8 +722,8 @@ window.va('beforeSend', function (event) {
     </div>
     <a class="rail-app" href="/get?s=web-hero-van" data-desk="/download">or get the app</a>
     <picture class="rail-pic">
-     <source type="image/webp" srcset="/images/vehicles/panel_van.v1-480.webp 480w, /images/vehicles/panel_van.v1-800.webp 800w, /images/vehicles/panel_van.v1-1200.webp 1200w, /images/vehicles/panel_van.v1-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
-     <img src="/images/vehicles/panel_van.v1-1200.jpg" width="1200" height="600" alt="A white panel van" loading="lazy" decoding="async">
+     <source type="image/webp" srcset="/images/vehicles/panel_van.v2-480.webp 480w, /images/vehicles/panel_van.v2-800.webp 800w, /images/vehicles/panel_van.v2-1200.webp 1200w, /images/vehicles/panel_van.v2-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
+     <img src="/images/vehicles/panel_van.v2-1200.jpg" width="1200" height="600" alt="A white panel van" loading="lazy" decoding="async">
     </picture>
    </li>
    <li class="rail-card" aria-roledescription="slide" aria-label="4 of 5">
@@ -684,13 +735,13 @@ window.va('beforeSend', function (event) {
     </div>
     <a class="rail-app" href="/get?s=web-hero-1t" data-desk="/download">or get the app</a>
     <picture class="rail-pic">
-     <source type="image/webp" srcset="/images/vehicles/dropside.v1-480.webp 480w, /images/vehicles/dropside.v1-800.webp 800w, /images/vehicles/dropside.v1-1200.webp 1200w, /images/vehicles/dropside.v1-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
-     <img src="/images/vehicles/dropside.v1-1200.jpg" width="1200" height="600" alt="A white one-ton drop-side truck" loading="lazy" decoding="async">
+     <source type="image/webp" srcset="/images/vehicles/dropside.v2-480.webp 480w, /images/vehicles/dropside.v2-800.webp 800w, /images/vehicles/dropside.v2-1200.webp 1200w, /images/vehicles/dropside.v2-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
+     <img src="/images/vehicles/dropside.v2-1200.jpg" width="1200" height="600" alt="A white one-ton drop-side truck" loading="lazy" decoding="async">
     </picture>
     <ul class="rail-vars">
-     <li><picture><source type="image/webp" srcset="/images/vehicles/dropside.v1-480.webp"><img src="/images/vehicles/dropside.v1-480.jpg" width="480" height="240" alt="A white one-ton drop-side truck" loading="lazy" decoding="async"></picture><span aria-hidden="true">Drop-side</span></li>
-     <li><picture><source type="image/webp" srcset="/images/vehicles/dropside_box.v1-480.webp"><img src="/images/vehicles/dropside_box.v1-480.jpg" width="480" height="240" alt="A white one-ton truck with a box body" loading="lazy" decoding="async"></picture><span aria-hidden="true">Box body</span></li>
-     <li><picture><source type="image/webp" srcset="/images/vehicles/dropside_trailer.v1-480.webp"><img src="/images/vehicles/dropside_trailer.v1-480.jpg" width="480" height="240" alt="A white one-ton drop-side truck towing a trailer" loading="lazy" decoding="async"></picture><span aria-hidden="true">Trailer</span></li>
+     <li><picture><source type="image/webp" srcset="/images/vehicles/dropside.v2-480.webp"><img src="/images/vehicles/dropside.v2-480.jpg" width="480" height="240" alt="A white one-ton drop-side truck" loading="lazy" decoding="async"></picture><span aria-hidden="true">Drop-side</span></li>
+     <li><picture><source type="image/webp" srcset="/images/vehicles/dropside_box.v2-480.webp"><img src="/images/vehicles/dropside_box.v2-480.jpg" width="480" height="240" alt="A white one-ton truck with a box body" loading="lazy" decoding="async"></picture><span aria-hidden="true">Box body</span></li>
+     <li><picture><source type="image/webp" srcset="/images/vehicles/dropside_trailer.v2-480.webp"><img src="/images/vehicles/dropside_trailer.v2-480.jpg" width="480" height="240" alt="A white one-ton drop-side truck towing a trailer" loading="lazy" decoding="async"></picture><span aria-hidden="true">Trailer</span></li>
     </ul>
    </li>
    <li class="rail-card" aria-roledescription="slide" aria-label="5 of 5">
@@ -702,8 +753,8 @@ window.va('beforeSend', function (event) {
     </div>
     <a class="rail-app" href="/get?s=web-hero-4t" data-desk="/download">or get the app</a>
     <picture class="rail-pic">
-     <source type="image/webp" srcset="/images/vehicles/box_truck.v1-480.webp 480w, /images/vehicles/box_truck.v1-800.webp 800w, /images/vehicles/box_truck.v1-1200.webp 1200w, /images/vehicles/box_truck.v1-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
-     <img src="/images/vehicles/box_truck.v1-1200.jpg" width="1200" height="600" alt="A white 4-ton box truck" loading="lazy" decoding="async">
+     <source type="image/webp" srcset="/images/vehicles/box_truck.v2-480.webp 480w, /images/vehicles/box_truck.v2-800.webp 800w, /images/vehicles/box_truck.v2-1200.webp 1200w, /images/vehicles/box_truck.v2-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
+     <img src="/images/vehicles/box_truck.v2-1200.jpg" width="1200" height="600" alt="A white 4-ton box truck" loading="lazy" decoding="async">
     </picture>
    </li>
   </ul>
@@ -781,7 +832,7 @@ window.va('beforeSend', function (event) {
  <div class="container">
   <div class="stats-inner">
    <div class="stat-item">
-    <div class="stat-num" data-count="20" data-suffix="%">20%</div>
+    <div class="stat-num">20%</div>
     <div class="stat-label">Commission per job</div>
    </div>
    <div class="stat-item">
@@ -1325,6 +1376,7 @@ if(sl){
   const st = on ? 'pause' : (ended ? 'replay' : 'play');
   if(play){ play.setAttribute('data-state', st); play.setAttribute('aria-label', label[st]); }
   if(ctrl) ctrl.classList.toggle('is-playing', on);
+  stage.classList.toggle('is-moving', on);   // the vehicle floats only while the stage plays: pause, a swipe or the end of the tour stills it (WCAG 2.2.2)
   if(on && !raf){ prevT = 0; raf = requestAnimationFrame(tick); }
  };
  function tick(t){
@@ -1373,6 +1425,21 @@ if(sl){
   elapsed = 0; setPlay(true);
  });
  if(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches){
+  if(!reduce){
+   let lean = 0;
+   stage.addEventListener('pointermove', (e) => {
+    if(lean) return;
+    lean = requestAnimationFrame(() => {
+     lean = 0;
+     const r = stage.getBoundingClientRect();
+     const x = Math.max(-0.5, Math.min(0.5, (e.clientX - r.left) / (r.width || 1) - 0.5));
+     const y = Math.max(-0.5, Math.min(0.5, (e.clientY - r.top) / (r.height || 1) - 0.5));
+     stage.style.setProperty('--tilt-y', (x * 3).toFixed(2) + 'deg');
+     stage.style.setProperty('--tilt-x', (y * -1.2).toFixed(2) + 'deg');
+    });
+   }, { passive: true });
+   stage.addEventListener('pointerleave', () => { stage.style.setProperty('--tilt-y', '0deg'); stage.style.setProperty('--tilt-x', '0deg'); });
+  }
   stage.addEventListener('mouseenter', () => { holds.hover = true; });
   stage.addEventListener('mouseleave', () => { holds.hover = false; });
  }

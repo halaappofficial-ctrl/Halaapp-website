@@ -31,9 +31,10 @@
 //      show. Each size lists how it comes (open first, then covered and with a trailer): the backend's
 //      CATEGORY_VARIANTS (src/constants/vehicleImages.js), mirrored in `vars` below. A size with one way to come has
 //      no strip. Each picture is on disk as webp and jpg and carries a description.
-//      Every picture's backdrop is pure white (255): the card blends pictures with multiply, so a backdrop of 253 (the
-//      backend set's) shows as a faint box around the vehicle. Lift the white point when making a site copy.
-//      This gate cannot decode a JPEG to check it; look at the render.
+//      Since 2026-12-15 (studio pass) the pictures are v2: each vehicle cut out of its white backdrop (webp with
+//      transparency, BiRefNet via rembg) so it floats on the dark page with no panel behind it; the v2 jpg fallback is
+//      the same cut-out laid on the page colour. The v1 files stay on disk for anything that still links them.
+//      This gate cannot see a halo round a cut-out; look at the render on a dark background.
 //   9. The vehicles come first (2026-11-24). Of a drawn four-station figure placed above the vehicles: "The
 //      original design with vehicles images is better. Such details belong under a section of button of "guides"".
 //      So the hero reads the heading and its line, then the vehicle stage, with nothing between them: no figure, no
@@ -104,7 +105,7 @@ function check(html, leadForm) {
     else if (fits !== app) fails.push(sz.name + ': the line "' + fits + '" is not the app\'s "' + app + '"');
     // A size line describes the load, never a home (2026-11-17, goods wording: HALA MOVE is the rail goods move on).
     if (/\b(home|homes|household|bedroom|one-bed|studio|house)\b/i.test(fits)) fails.push(sz.name + ': the line "' + fits + '" describes a home, not a load');
-    for (const f of [480, 800, 1200, 1640].map((w) => sz.img + '.v1-' + w + '.webp').concat(sz.img + '.v1-1200.jpg')) {
+    for (const f of [480, 800, 1200, 1640].map((w) => sz.img + '.v2-' + w + '.webp').concat(sz.img + '.v2-1200.jpg')) {
       if (!c.includes('/images/vehicles/' + f)) fails.push(sz.name + ': does not use ' + f);
       else if (!fs.existsSync(path.join(ROOT, 'images', 'vehicles', f))) fails.push(sz.name + ': images/vehicles/' + f + ' is not on disk');
     }
@@ -125,12 +126,12 @@ function check(html, leadForm) {
     if (!/class="rail-book"[^>]*>Book a move<\/a>/.test(c)) fails.push(sz.name + ': the green button does not read "Book a move"');
     // 8. how the size comes: exactly its variants, in order, each picture on disk and described
     const strip = (c.match(/<ul class="rail-vars">([\s\S]*?)<\/ul>/) || [])[1];
-    const shown = strip ? [...strip.matchAll(/<img src="\/images\/vehicles\/([a-z_]+)\.v1-480\.jpg"/g)].map((m) => m[1]) : [];
+    const shown = strip ? [...strip.matchAll(/<img src="\/images\/vehicles\/([a-z_]+)\.v2-480\.jpg"/g)].map((m) => m[1]) : [];
     const wantVars = sz.vars.length > 1 ? sz.vars : [];
     if (shown.join(',') !== wantVars.join(',')) fails.push(sz.name + ': shows ' + (shown.join(', ') || 'no variants') + ', the backend lists ' + (wantVars.join(', ') || 'none'));
     if (strip) {
       for (const k of shown) {
-        for (const f of [k + '.v1-480.webp', k + '.v1-480.jpg']) {
+        for (const f of [k + '.v2-480.webp', k + '.v2-480.jpg']) {
           if (!strip.includes('/images/vehicles/' + f)) fails.push(sz.name + ': the ' + k + ' picture does not use ' + f);
           else if (!fs.existsSync(path.join(ROOT, 'images', 'vehicles', f))) fails.push(sz.name + ': images/vehicles/' + f + ' is not on disk');
         }
@@ -187,7 +188,7 @@ if (process.argv.includes('--prove')) {
     ['a motion key used twice', (s) => s.replace('<div class="rail-wrap">', '<p data-motion-hero-el="sub">again</p>\n<div class="rail-wrap">')],
     ['drop a web- code', (s) => s.replace('/get?s=web-hero-van', '/get?s=hero-van')],
     ['a code middleware rejects', (s) => s.replace('/drive?s=web-herod-4t', '/drive?s=web-herod-4t!')],
-    ['a missing picture', (s) => s.split('box_truck.v1-1640.webp').join('box_truck.v9-1640.webp')],
+    ['a missing picture', (s) => s.split('box_truck.v2-1640.webp').join('box_truck.v9-1640.webp')],
     ['a line that is not the app\'s', (s) => s.replace('Enclosed and dry, for stock and appliances', 'Enclosed, for anything')],
     ['a card removed', (s) => s.replace(/   <li class="rail-card"[^>]*>[\s\S]*?<\/li>\r?\n/, '')],
     ['the words creep back', (s) => s.replace('Your payment is held until your goods are delivered.', 'Your payment is held until your goods are delivered. Eventually somebody sends you a number and you text a stranger.')],
@@ -202,9 +203,9 @@ if (process.argv.includes('--prove')) {
     ['frames hidden without the script', (s) => s.replace('.rail.is-live .rail-card:not(.is-active) .rail-pic img{', '.rail-card:not(.is-active) .rail-pic img{')],
     ['the script never marks the stage live', (s) => s.replace("rail.classList.add('is-live');", '')],
     ['a covered picture dropped', (s) => s.replace(/<li><picture><source type="image\/webp" srcset="\/images\/vehicles\/one_ton_canopy[\s\S]*?<\/li>\r?\n/, '')],
-    ['the trailer picture missing from disk', (s) => s.split('half_ton_trailer.v1-480.jpg').join('half_ton_trailer.v9-480.jpg')],
+    ['the trailer picture missing from disk', (s) => s.split('half_ton_trailer.v2-480.jpg').join('half_ton_trailer.v9-480.jpg')],
     ['a variant without a description', (s) => s.replace('alt="A white one-ton truck with a box body"', 'alt=""')],
-    ['a strip on a size with one way to come', (s) => s.replace('alt="A white panel van" loading="lazy" decoding="async">\n    </picture>', 'alt="A white panel van" loading="lazy" decoding="async">\n    </picture>\n    <ul class="rail-vars"><li><picture><img src="/images/vehicles/panel_van.v1-480.jpg" alt="A white panel van"></picture></li></ul>')],
+    ['a strip on a size with one way to come', (s) => s.replace('alt="A white panel van" loading="lazy" decoding="async">\n    </picture>', 'alt="A white panel van" loading="lazy" decoding="async">\n    </picture>\n    <ul class="rail-vars"><li><picture><img src="/images/vehicles/panel_van.v2-480.jpg" alt="A white panel van"></picture></li></ul>')],
   ];
   for (const [label, mutate] of breaks) {
     const m = mutate(html);
