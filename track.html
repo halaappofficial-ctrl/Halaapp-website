@@ -337,7 +337,7 @@ window.va('beforeSend', function (event) {
     '<rect x="4.5" y="8" width="15" height="6" rx="2" fill="#1A1A1A"/><rect x="4.5" y="17" width="15" height="2" rx="1" fill="#BDBDBD"/>' +
     '<rect x="4.5" y="21" width="15" height="18" rx="2" fill="#E4E4E4" stroke="#BDBDBD" stroke-width="1"/></svg>';
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var map = null, HtmlMarker = null, stopMarkers = [], lines = [], driverMk = null, fittedFor = '', userMoved = false, bearing = 0, prevPos = null;
+  var map = null, HtmlMarker = null, stopMarkers = [], lines = [], driverMk = null, fittedFor = '', userMoved = false, fitting = false, bearing = 0, prevPos = null;
 
   function esc(t) {
     return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
@@ -383,7 +383,7 @@ window.va('beforeSend', function (event) {
   }
   // The middle of the view: a car outside it is near the edge, and the map moves to keep it in sight.
   function innerOf(b) {
-    var ne = b.getNorthEast(), sw = b.getSouthWest(), dl = (ne.lat() - sw.lat()) * 0.18, dg = (ne.lng() - sw.lng()) * 0.18;
+    var ne = b.getNorthEast(), sw = b.getSouthWest(), dl = (ne.lat() - sw.lat()) * 0.06, dg = (ne.lng() - sw.lng()) * 0.06;
     return new google.maps.LatLngBounds({ lat: sw.lat() + dl, lng: sw.lng() + dg }, { lat: ne.lat() - dl, lng: ne.lng() - dg });
   }
 
@@ -425,6 +425,8 @@ window.va('beforeSend', function (event) {
       });
       // A customer who drags the map has chosen what to look at; the page stops framing until they tap re-centre.
       map.addListener('dragstart', function () { userMoved = true; });
+      // A pinch is the customer choosing too; the page's own fit is not.
+      map.addListener('zoom_changed', function () { if (!fitting) userMoved = true; });
       defineMarker();
       $('recenter').addEventListener('click', function () { fittedFor = ''; userMoved = false; if (lastView) drawMap(lastView); });
       if (lastView) drawMap(lastView);
@@ -521,8 +523,12 @@ window.va('beforeSend', function (event) {
         frame.forEach(function (p) { b.extend(ll(p)); });
         // Far from the stop, the car is the middle of the view: each point of the road ahead is mirrored about it.
         if (legPath && !near) frame.forEach(function (p) { b.extend(ll([2 * dp[0] - p[0], 2 * dp[1] - p[1]])); });
+        fitting = true;
         map.fitBounds(b, { top: 80, bottom: 132, left: 56, right: 112 });
-        google.maps.event.addListenerOnce(map, 'idle', function () { if (map.getZoom() > 16) map.setZoom(16); });
+        google.maps.event.addListenerOnce(map, 'idle', function () {
+          if (map.getZoom() > 16) { map.setZoom(16); google.maps.event.addListenerOnce(map, 'idle', function () { fitting = false; }); }
+          else fitting = false;
+        });
         fittedFor = fitKey;
       }
     }

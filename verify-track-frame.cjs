@@ -36,6 +36,9 @@ function check(html) {
   if (!/var offView = !!bounds && !innerOf\(bounds\)\.contains\(ll\(dp\)\);/.test(html)) fails.push('the map does not follow the car when it nears the edge of the view');
   if (!/near \? legPath : roadAhead\(legPath, AHEAD_KM\)/.test(html) || !/var NEAR_KM = 4, AHEAD_KM = 2\.5;/.test(html)) fails.push('a far driver is framed with the whole leg (city view), not street level with the road ahead');
   if (!/if \(legPath && !near\) frame\.forEach\(function \(p\) \{ b\.extend\(ll\(\[2 \* dp\[0\] - p\[0\], 2 \* dp\[1\] - p\[1\]\]\)\); \}\);/.test(html)) fails.push('a far driver is not kept in the middle of the view');
+  if (!/map\.addListener\('zoom_changed', function \(\) \{ if \(!fitting\) userMoved = true; \}\);/.test(html)) fails.push('a pinch zoom is undone by the next refit');
+  const band = +((html.match(/\(ne\.lat\(\) - sw\.lat\(\)\) \* ([0-9.]+)/) || [])[1] || 1);
+  if (!(band < 0.14)) fails.push('the follow band is wider than the frame padding: the map refits on every poll');
   if (!/fittedFor = fitKey;/.test(html)) fails.push('the frame does not record what it framed');
   if (!/addListener\('dragstart', function \(\) \{ userMoved = true; \}\)/.test(html)) fails.push('dragging the map does not stop the framing');
   if (!/addEventListener\('click', function \(\) \{ fittedFor = ''; userMoved = false;/.test(html)) fails.push('re-centre does not bring the frame back');
@@ -55,6 +58,8 @@ if (process.argv.includes('--prove')) {
     ['drag no longer respected', html.replace("map.addListener('dragstart', function () { userMoved = true; });", '')],
     ['re-centre no longer resets', html.replace("fittedFor = ''; userMoved = false;", "userMoved = false;")],
     ['car not centred', html.replace('if (legPath && !near) frame.forEach', 'if (false) frame.forEach')],
+    ['pinch undone', html.replace("if (!fitting) userMoved = true;", '')],
+    ['band wider than padding', html.replace('(ne.lat() - sw.lat()) * 0.06', '(ne.lat() - sw.lat()) * 0.18')],
     ['whole zoom levels', html.replace('isFractionalZoomEnabled: true', 'isFractionalZoomEnabled: false')],
   ];
   let red = 0;
@@ -67,4 +72,4 @@ if (process.argv.includes('--prove')) {
 }
 
 if (fails.length) { fails.forEach((f) => console.log('  FAIL ' + f)); console.log('TRACK FRAME: FAIL'); process.exit(1); }
-console.log('TRACK FRAME: 8/8 rules hold');
+console.log('TRACK FRAME: 10/10 rules hold');
