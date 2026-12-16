@@ -373,6 +373,19 @@ window.va('beforeSend', function (event) {
     return out;
   }
   function ll(p) { return { lat: p[0], lng: p[1] }; }
+  var NEAR_KM = 4, AHEAD_KM = 2.5;
+  function kmBetween(a, b) { return Math.sqrt(dist2(a, b)) * 111.2; }
+  // The first stretch of a path, up to maxKm along it.
+  function roadAhead(path, maxKm) {
+    var out = [path[0]], d = 0;
+    for (var i = 1; i < path.length; i++) { d += kmBetween(path[i - 1], path[i]); out.push(path[i]); if (d >= maxKm) break; }
+    return out;
+  }
+  // The middle of the view: a car outside it is near the edge, and the map moves to keep it in sight.
+  function innerOf(b) {
+    var ne = b.getNorthEast(), sw = b.getSouthWest(), dl = (ne.lat() - sw.lat()) * 0.18, dg = (ne.lng() - sw.lng()) * 0.18;
+    return new google.maps.LatLngBounds({ lat: sw.lat() + dl, lng: sw.lng() + dg }, { lat: ne.lat() - dl, lng: ne.lng() - dg });
+  }
 
   function defineMarker() {
     HtmlMarker = function (pos, html, z) { this.pos = pos; this.div = document.createElement('div'); this.div.className = 'gm';
@@ -486,18 +499,29 @@ window.va('beforeSend', function (event) {
       else { driverMk.div.innerHTML = html; driverMk.moveTo(dp); }
     } else if (driverMk) { driverMk.setMap(null); driverMk = null; }
 
-    // Frame what matters now: the driver and the road to the next stop. With no driver yet, the whole trip.
-    // FRAMED AGAIN WHEN THAT CHANGES (2026-12-16): the frame was set once, so a first answer with no driver position
-    // framed pickup to drop-off and the driver, arriving ten seconds later, was shown across the whole city. Now the
-    // map frames again when the driver appears, when the next stop changes, and when the road line replaces the arc,
-    // unless the customer has dragged the map.
-    var fitKey = dp && next ? 'leg' + next.i + (v.route_line && v.route_line.to === next.i ? 'r' : 'a') : 'trip';
-    if (fitKey !== fittedFor && !userMoved) {
-      var frame = dp && next ? (leg || [dp, next.ll]) : stops.map(function (s) { return s.ll; }).concat(dp ? [dp] : []);
+    // Frame what matters now, the way Uber's trip screen does (2026-12-16, checked against its screenshots): street
+    // level around the car, never the whole city. A driver far from the next stop is framed with the next 2.5 km of
+    // road ahead of him, so the streets are readable and the car is seen to move; the distance itself is in the ETA
+    // below. Within 4 km the frame holds both the car and the stop. With no driver yet, the whole trip.
+    // FRAMED AGAIN WHEN THAT CHANGES: the frame was once set a single time, so a first answer with no driver framed
+    // pickup to drop-off for the whole trip. It now frames again when the driver appears, the next stop changes, the
+    // road line replaces the arc, the driver comes within 4 km, or the car nears the edge of the view (the map
+    // follows it), unless the customer has dragged the map; re-centre hands the framing back.
+    var legPath = dp && next ? (leg || [dp, next.ll]) : null;
+    var legKm = 0;
+    if (legPath) for (var q = 1; q < legPath.length; q++) legKm += kmBetween(legPath[q - 1], legPath[q]);
+    var near = !!legPath && legKm <= NEAR_KM;
+    var fitKey = dp && next ? 'leg' + next.i + (v.route_line && v.route_line.to === next.i ? 'r' : 'a') + (near ? 'n' : 'f') : 'trip';
+    var bounds = fittedFor && dp ? map.getBounds() : null;
+    var offView = !!bounds && !innerOf(bounds).contains(ll(dp));
+    if ((fitKey !== fittedFor || offView) && !userMoved) {
+      var frame = legPath ? (near ? legPath : roadAhead(legPath, AHEAD_KM)) : stops.map(function (s) { return s.ll; }).concat(dp ? [dp] : []);
       if (frame.length) {
         var b = new google.maps.LatLngBounds();
         frame.forEach(function (p) { b.extend(ll(p)); });
-        map.fitBounds(b, { top: 80, bottom: 132, left: 56, right: 72 });
+        // Far from the stop, the car is the middle of the view: each point of the road ahead is mirrored about it.
+        if (legPath && !near) frame.forEach(function (p) { b.extend(ll([2 * dp[0] - p[0], 2 * dp[1] - p[1]])); });
+        map.fitBounds(b, { top: 80, bottom: 132, left: 56, right: 112 });
         google.maps.event.addListenerOnce(map, 'idle', function () { if (map.getZoom() > 16) map.setZoom(16); });
         fittedFor = fitKey;
       }
