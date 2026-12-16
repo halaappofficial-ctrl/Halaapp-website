@@ -17,7 +17,7 @@
 //      and carry no menu by design. A new page has to choose.
 //   2. Every page in the system defines the same colour tokens with the same values, and no others.
 //   3. No page paints the old customer blue.
-//   4. The download page, the guides page and the code pages load the bar from assets/nav.css, carry the site's six
+//   4. The download page, the guides page and the code pages load the bar from assets/nav.css, carry the site's seven
 //      menu links, and no install buttons in the bar (the download page itself is the install). The download and
 //      guides pages mark their own link as the current page; no other page marks one.
 //   5. A code page reads its code from the last part of the address, so opened at its own bare address (/invite,
@@ -51,7 +51,7 @@ const PRIVATE_WORDS = new Set([
 ]);
 const TEXT_FILE = /\.(html|txt|md|json|js|cjs|css|xml)$/i;
 const SKIP_DIR = new Set(['node_modules', '.git', 'baselines', '.vercel']);
-const MENU = [['/#customers', 'For Customers'], ['/#drivers', 'For Drivers'], ['/#business', 'For Business'], ['/guides', 'Guides'], ['/quote', 'Get a Quote'], ['/download', 'Download']];
+const MENU = [['/#customers', 'For Customers'], ['/vehicles', 'Vehicles'], ['/#drivers', 'For Drivers'], ['/#business', 'For Business'], ['/guides', 'Guides'], ['/quote', 'Get a Quote'], ['/download', 'Download']];
 
 function tokensOf(html) {
   const css = (html.match(/<style[^>]*>[\s\S]*?<\/style>/g) || []).join('');
@@ -122,7 +122,7 @@ function check(pages) {
     if (/class="topbar"/.test(h)) fails.push(f + ': still carries its own logo strip');
     const nav = h.match(/<nav id="main-nav"[\s\S]*?<\/nav>/)[0];
     const links = [...nav.matchAll(/<li><a href="([^"]+)"([^>]*)>([^<]+)<\/a><\/li>/g)].map((m) => [m[1], m[3]]);
-    if (JSON.stringify(links) !== JSON.stringify(MENU)) fails.push(f + ': the menu is not the site\'s six links (' + links.map((l) => l[1]).join(', ') + ')');
+    if (JSON.stringify(links) !== JSON.stringify(MENU)) fails.push(f + ': the menu is not the site\'s seven links (' + links.map((l) => l[1]).join(', ') + ')');
     if (/nav-btns/.test(nav)) fails.push(f + ': the bar offers install buttons on a page whose own job is the install');
     if (!/class="nav-logo"[\s\S]*?<svg/.test(nav)) fails.push(f + ': the bar has lost the logo');
     const current = (nav.match(/aria-current="page"/g) || []).length;
