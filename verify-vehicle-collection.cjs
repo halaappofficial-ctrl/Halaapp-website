@@ -23,14 +23,14 @@ const ROOT = __dirname;
 
 const KIND = {
   half_ton: 'open', half_ton_canopy: 'covered', half_ton_trailer: 'trailer',
-  double_cab: 'open', double_cab_canopy: 'covered', double_cab_trailer: 'trailer',
+  one_ton: 'open', one_ton_canopy: 'covered', double_cab_trailer: 'trailer',
   dropside: 'open', dropside_box: 'covered', dropside_trailer: 'trailer',
   panel_van: null, box_truck: null, large_box_truck: null,
 };
 const GROUP = { sbak: 'Small Bakkie', lbak: 'Large Bakkie', van: 'Panel Van', '1t': '1 Ton Truck', '4t': '4 Ton Truck', '8t': '6 to 8 Ton Truck' };
 const SIZE_OF_KEY = {
   half_ton: 'sbak', half_ton_canopy: 'sbak', half_ton_trailer: 'sbak',
-  double_cab: 'lbak', double_cab_canopy: 'lbak', double_cab_trailer: 'lbak',
+  one_ton: 'lbak', one_ton_canopy: 'lbak', double_cab_trailer: 'lbak',
   dropside: '1t', dropside_box: '1t', dropside_trailer: '1t',
   panel_van: 'van', box_truck: '4t', large_box_truck: '8t',
 };
@@ -66,6 +66,13 @@ function check(html, fileExists) {
       void p;
     }
   }
+  const drives = [...html.matchAll(/<a class="vdrive" href="([^"]+)" data-desk="([^"]+)">/g)];
+  if (drives.length !== 6) fails.push(`expected 6 "I drive one" links, found ${drives.length}`);
+  for (const [, href, desk] of drives) {
+    if (!/^\/drive\?s=web-fleetd-(sbak|lbak|van|1t|4t|8t)$/.test(href)) fails.push(`"I drive one" goes to ${href}, not the driver app`);
+    if (desk !== '/download') fails.push(`"I drive one" on a computer goes to ${desk}, not /download`);
+  }
+  if (drives.length && !/querySelectorAll\('a\[data-desk\]'\)\.forEach\(function \(a\) \{ a\.href = a\.getAttribute\('data-desk'\); \}\)/.test(html)) fails.push('no script sends a computer to data-desk; a desktop "I drive one" would open Google Play');
   if (/data-colou?r=|class="[^"]*swatch|>\s*(choose|pick) (a )?colou?r/i.test(html)) fails.push('a colour is offered as a choice; colour is not bookable');
   return [...new Set(fails)];
 }
@@ -82,6 +89,7 @@ if (process.argv.includes('--prove')) {
     ['wrong size tag', html.replace('s=web-fleet-lbak&amp;k=open', 's=web-fleet-sbak&amp;k=open')],
     ['a card removed', html.replace(/<li><a class="vcard"[\s\S]*?<\/li>/, '')],
     ['a colour swatch added', html.replace('<ul class="vgrid"', '<button data-colour="red">Red</button><ul class="vgrid"')],
+    ['desktop swap removed', html.replace("a.href = a.getAttribute('data-desk');", '')],
   ];
   let red = 0;
   for (const [name, broken] of breaks) {
@@ -90,8 +98,8 @@ if (process.argv.includes('--prove')) {
   }
   const missing = check(html, (f) => !/double_cab_trailer/.test(f) && exists(f));
   if (missing.length) red++; else console.log('  PROVE FAIL: stayed green with a picture missing');
-  console.log(`  prove: ${red}/5 breaks turned it red`);
-  if (red !== 5) process.exit(1);
+  console.log(`  prove: ${red}/6 breaks turned it red`);
+  if (red !== 6) process.exit(1);
 }
 
 if (fails.length) { fails.forEach((f) => console.log('  FAIL ' + f)); console.log('VEHICLE COLLECTION: FAIL'); process.exit(1); }

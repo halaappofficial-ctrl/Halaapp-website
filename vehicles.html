@@ -217,12 +217,12 @@ window.va('beforeSend', function (event) {
   <section class="vsize" aria-labelledby="sz-lbak">
    <div class="vhead"><h2 id="sz-lbak">Large Bakkie</h2><p class="vfits">Stock, building supplies, a lounge suite</p><a class="vdrive" href="/drive?s=web-fleetd-lbak" data-desk="/download">I drive one</a></div>
    <ul class="vgrid" role="list">
-    <li><a class="vcard" href="https://book.halamove.co.za/book/?s=web-fleet-lbak&amp;k=open" aria-label="Book a Large Bakkie with an open load bin" data-key="double_cab" data-kind="open">
-     <picture><source type="image/webp" srcset="/images/vehicles/collection/double_cab.black.v2-480.webp 480w, /images/vehicles/collection/double_cab.black.v2-720.webp 720w" sizes="(min-width:900px) 340px, 92vw"><img src="/images/vehicles/collection/double_cab.black.v2-720.jpg" srcset="/images/vehicles/collection/double_cab.black.v2-480.jpg 480w, /images/vehicles/collection/double_cab.black.v2-720.jpg 720w" sizes="(min-width:900px) 340px, 92vw" width="720" height="360" alt="Large Bakkie, open" loading="lazy" decoding="async"></picture>
+    <li><a class="vcard" href="https://book.halamove.co.za/book/?s=web-fleet-lbak&amp;k=open" aria-label="Book a Large Bakkie with an open load bin" data-key="one_ton" data-kind="open">
+     <picture><source type="image/webp" srcset="/images/vehicles/collection/one_ton.black.v2-480.webp 480w, /images/vehicles/collection/one_ton.black.v2-720.webp 720w" sizes="(min-width:900px) 340px, 92vw"><img src="/images/vehicles/collection/one_ton.black.v2-720.jpg" srcset="/images/vehicles/collection/one_ton.black.v2-480.jpg 480w, /images/vehicles/collection/one_ton.black.v2-720.jpg 720w" sizes="(min-width:900px) 340px, 92vw" width="720" height="360" alt="Large Bakkie, open" loading="lazy" decoding="async"></picture>
      <span class="vk">Open</span><span class="vb">Book this</span>
     </a></li>
-    <li><a class="vcard" href="https://book.halamove.co.za/book/?s=web-fleet-lbak&amp;k=covered" aria-label="Book a Large Bakkie with a canopy" data-key="double_cab_canopy" data-kind="covered">
-     <picture><source type="image/webp" srcset="/images/vehicles/collection/double_cab_canopy.white.v2-480.webp 480w, /images/vehicles/collection/double_cab_canopy.white.v2-720.webp 720w" sizes="(min-width:900px) 340px, 92vw"><img src="/images/vehicles/collection/double_cab_canopy.white.v2-720.jpg" srcset="/images/vehicles/collection/double_cab_canopy.white.v2-480.jpg 480w, /images/vehicles/collection/double_cab_canopy.white.v2-720.jpg 720w" sizes="(min-width:900px) 340px, 92vw" width="720" height="360" alt="Large Bakkie, canopy" loading="lazy" decoding="async"></picture>
+    <li><a class="vcard" href="https://book.halamove.co.za/book/?s=web-fleet-lbak&amp;k=covered" aria-label="Book a Large Bakkie with a canopy" data-key="one_ton_canopy" data-kind="covered">
+     <picture><source type="image/webp" srcset="/images/vehicles/collection/one_ton_canopy.white.v2-480.webp 480w, /images/vehicles/collection/one_ton_canopy.white.v2-720.webp 720w" sizes="(min-width:900px) 340px, 92vw"><img src="/images/vehicles/collection/one_ton_canopy.white.v2-720.jpg" srcset="/images/vehicles/collection/one_ton_canopy.white.v2-480.jpg 480w, /images/vehicles/collection/one_ton_canopy.white.v2-720.jpg 720w" sizes="(min-width:900px) 340px, 92vw" width="720" height="360" alt="Large Bakkie, canopy" loading="lazy" decoding="async"></picture>
      <span class="vk">Canopy</span><span class="vb">Book this</span>
     </a></li>
     <li><a class="vcard" href="https://book.halamove.co.za/book/?s=web-fleet-lbak&amp;k=trailer" aria-label="Book a Large Bakkie with a trailer" data-key="double_cab_trailer" data-kind="trailer">
@@ -299,5 +299,13 @@ window.va('beforeSend', function (event) {
   </div>
 </footer>
 
+<script>
+(function () {
+  // A phone goes straight to its own store through /drive; a computer goes to /download, which shows both.
+  if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+    document.querySelectorAll('a[data-desk]').forEach(function (a) { a.href = a.getAttribute('data-desk'); });
+  }
+})();
+</script>
 </body>
 </html>
