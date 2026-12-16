@@ -337,7 +337,7 @@ window.va('beforeSend', function (event) {
     '<rect x="4.5" y="8" width="15" height="6" rx="2" fill="#1A1A1A"/><rect x="4.5" y="17" width="15" height="2" rx="1" fill="#BDBDBD"/>' +
     '<rect x="4.5" y="21" width="15" height="18" rx="2" fill="#E4E4E4" stroke="#BDBDBD" stroke-width="1"/></svg>';
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var map = null, HtmlMarker = null, stopMarkers = [], lines = [], driverMk = null, fitted = false, bearing = 0, prevPos = null;
+  var map = null, HtmlMarker = null, stopMarkers = [], lines = [], driverMk = null, fittedFor = '', userMoved = false, bearing = 0, prevPos = null;
 
   function esc(t) {
     return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
@@ -407,10 +407,13 @@ window.va('beforeSend', function (event) {
     try {
       map = new google.maps.Map($('map'), {
         center: { lat: -29.86, lng: 31.03 }, zoom: 11, styles: STYLE, backgroundColor: '#1A1A1A',
-        disableDefaultUI: true, clickableIcons: false, keyboardShortcuts: false, gestureHandling: 'greedy'
+        disableDefaultUI: true, clickableIcons: false, keyboardShortcuts: false, gestureHandling: 'greedy',
+        isFractionalZoomEnabled: true
       });
+      // A customer who drags the map has chosen what to look at; the page stops framing until they tap re-centre.
+      map.addListener('dragstart', function () { userMoved = true; });
       defineMarker();
-      $('recenter').addEventListener('click', function () { fitted = false; if (lastView) drawMap(lastView); });
+      $('recenter').addEventListener('click', function () { fittedFor = ''; userMoved = false; if (lastView) drawMap(lastView); });
       if (lastView) drawMap(lastView);
     } catch (e) { mapFailed(); }
   };
@@ -483,15 +486,20 @@ window.va('beforeSend', function (event) {
       else { driverMk.div.innerHTML = html; driverMk.moveTo(dp); }
     } else if (driverMk) { driverMk.setMap(null); driverMk = null; }
 
-    if (!fitted) {
-      // Frame what matters now: the driver and the road to the next stop. With no driver yet, the whole trip.
+    // Frame what matters now: the driver and the road to the next stop. With no driver yet, the whole trip.
+    // FRAMED AGAIN WHEN THAT CHANGES (2026-12-16): the frame was set once, so a first answer with no driver position
+    // framed pickup to drop-off and the driver, arriving ten seconds later, was shown across the whole city. Now the
+    // map frames again when the driver appears, when the next stop changes, and when the road line replaces the arc,
+    // unless the customer has dragged the map.
+    var fitKey = dp && next ? 'leg' + next.i + (v.route_line && v.route_line.to === next.i ? 'r' : 'a') : 'trip';
+    if (fitKey !== fittedFor && !userMoved) {
       var frame = dp && next ? (leg || [dp, next.ll]) : stops.map(function (s) { return s.ll; }).concat(dp ? [dp] : []);
       if (frame.length) {
         var b = new google.maps.LatLngBounds();
         frame.forEach(function (p) { b.extend(ll(p)); });
-        map.fitBounds(b, { top: 80, bottom: 96, left: 48, right: 48 });
+        map.fitBounds(b, { top: 80, bottom: 132, left: 56, right: 72 });
         google.maps.event.addListenerOnce(map, 'idle', function () { if (map.getZoom() > 16) map.setZoom(16); });
-        fitted = true;
+        fittedFor = fitKey;
       }
     }
   }
