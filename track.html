@@ -9,11 +9,10 @@
 <title>HALA MOVE - Live trip</title>
 <!-- A live trip link is private to whoever was sent it: never indexed (Uber's shared trip pages were, in
      2015, with drivers' photos and plates on them), and the token in the address never leaves this site in
-     a Referer (the map tiles see the origin only). The API answer carries noindex + no-store too. -->
+     a Referer (the map sees the origin only). The API answer carries noindex + no-store too. -->
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"
-  integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
+<link rel="preconnect" href="https://maps.googleapis.com">
 <link rel="preload" href="/fonts/outfit-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/type.css">
@@ -27,25 +26,46 @@
   .brand{ font-weight:900; font-size:20px; letter-spacing:0; color:var(--text);font-family:var(--disp);word-spacing:.12em}
   .brand span{ color:var(--green); }
   .ref{ font-size:13px; color:var(--muted); }
-  #map{ height:52vh; min-height:280px; background:#1d1d1d; }
-  .panel{ max-width:640px; margin:0 auto; padding:16px; }
-  .status{ font-size:24px; font-weight:600; margin:0 0 4px;font-family:var(--disp);letter-spacing:-.012em;line-height:1.18;text-wrap:balance}
+
+  /* THE MAP (2026-12-16): the same dark Google map as the HALA MOVE apps (customer-app src/utils/mapStyle.js), so a
+     trip looks the same on the web as in the app. The road the driver is on lights up green; everything else is quiet. */
+  /* The sheet overlaps the strip under the map, never the map: Google's logo and terms at its foot stay in view. */
+  .mapwrap{ position:relative; z-index:0; padding-bottom:28px; background:#1A1A1A; }
+  #map{ height:62vh; min-height:320px; max-height:640px; background:#1A1A1A; }
+  .mapwrap.off{ display:none; }
+  .mapwrap.off + .panel{ margin-top:0; }
+  /* the sheet rises over the bottom of the map, so the map reads as the page and not as a box on it */
+  .panel{ position:relative; z-index:2; max-width:640px; margin:-28px auto 0; padding:22px 16px 16px;
+    background:var(--bg); border-radius:16px 16px 0 0; }
+  .panel::before{ content:''; display:block; width:40px; height:4px; border-radius:2px; background:#333; margin:-10px auto 14px; }
+  @media (min-width:672px){ .panel{ border-radius:16px; margin-bottom:24px; } .mapwrap{ background:var(--bg); } }
+
+  .status{ font-size:28px; font-weight:600; margin:0 0 4px;font-family:var(--disp);letter-spacing:-.012em;line-height:1.18;text-wrap:balance}
   .sub{ font-size:15px; color:var(--muted); margin:0 0 4px; }
+  #eta{ font-size:17px; color:var(--text); }
+  /* the live dot: green and breathing while the position is fresh, amber and still when it is not */
+  #seen{ display:flex; align-items:center; gap:8px; }
+  #seen:not(:empty)::before{ content:''; width:8px; height:8px; border-radius:4px; background:var(--green); flex:0 0 8px;
+    box-shadow:0 0 0 0 rgba(92,181,88,.6); animation:live 2s ease-out infinite; }
+  #seen.stale::before{ background:var(--amber); animation:none; }
   .stale{ color:var(--amber); }
+
   .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:14px; }
-  .driver{ display:flex; align-items:center; gap:14px; }
-  .dtext{ flex:1 1 auto; min-width:0; }
-  /* The vehicle, as the app shows it: its picture on a light tile, on the driver's row. */
-  .vpic{ width:112px; height:56px; object-fit:contain; background:#F5F5F5; border-radius:10px; flex:0 0 112px; }
-  /* Up to 374px (360px Androids and smaller) the row would squeeze the vehicle line into a column: the initial and
-     the text keep their row and the picture sits under the text, lined up with it (56px avatar + 14px gap). */
-  @media (max-width:374px){ .driver{ flex-wrap:wrap; } .dtext{ flex:1 1 calc(100% - 70px); } .vpic{ margin-left:70px; } }
-  .avatar{ width:56px; height:56px; border-radius:999px; object-fit:cover; background:#262626; flex:0 0 56px;
-    display:flex; align-items:center; justify-content:center; font-weight:600; font-size:24px; color:var(--green); }
-  .dname{ font-size:19px; font-weight:600; }
-  .vehicle{ font-size:15px; color:var(--muted); margin-top:2px; }
-  .plate{ display:inline-block; margin-top:6px; padding:3px 9px; border-radius:6px; background:#F5F5F5; color:#111;
-    font-weight:600; font-size:15px; letter-spacing:1px; }
+  /* The driver card: who is coming and what to look for at the gate. The vehicle in its colour with the driver's face
+     on its corner, and the plate set large, because the plate is what a person checks when the vehicle pulls up. */
+  .driver{ display:flex; align-items:center; gap:16px; }
+  .who{ position:relative; flex:0 0 128px; height:72px; }
+  .vpic{ position:absolute; right:0; top:0; width:112px; height:56px; object-fit:contain; background:#F5F5F5; border-radius:10px; }
+  .avatar{ position:absolute; left:0; bottom:0; width:56px; height:56px; border-radius:999px; object-fit:cover; background:#262626;
+    border:3px solid var(--card); display:flex; align-items:center; justify-content:center; font-weight:600; font-size:24px; color:var(--green); }
+  .who.nopic{ flex-basis:56px; }
+  .dtext{ flex:1 1 auto; min-width:0; text-align:right; }
+  .plate{ display:inline-block; padding:4px 10px; border-radius:6px; background:#F5F5F5; color:#111;
+    font-weight:600; font-size:19px; letter-spacing:1px; font-family:var(--disp); }
+  .vehicle{ font-size:15px; color:var(--muted); margin-top:6px; }
+  .dname{ font-size:17px; font-weight:600; margin-top:2px; }
+  @media (max-width:374px){ .driver{ flex-wrap:wrap; } .dtext{ text-align:left; flex-basis:100%; } }
+
   .pin{ border-color:var(--green); }
   .pin .num{ font-size:32px; font-weight:600; letter-spacing:8px; color:var(--green); margin:2px 0;font-family:var(--disp)}
   .pin .what{ font-size:15px; color:var(--muted); }
@@ -70,17 +90,42 @@
   .msg h1{ font-size:24px; margin:0 0 10px;font-family:var(--disp);font-weight:600;letter-spacing:-.012em;line-height:1.18;text-wrap:balance}
   .msg p{ color:var(--muted); font-size:15px; line-height:1.5; margin:0 auto; max-width:28em; }
   .hidden{ display:none !important; }
-  /* map markers: drawn in CSS, so the page loads no image assets */
-  .mk{ width:30px; height:30px; border-radius:15px; display:flex; align-items:center; justify-content:center;
+
+  /* map markers: drawn in HTML and CSS on the map, so the page loads no image assets. Each sits centred on its place. */
+  .gm{ position:absolute; transform:translate(-50%,-50%); }
+  .mk{ position:relative; width:30px; height:30px; border-radius:15px; display:flex; align-items:center; justify-content:center;
     font:600 13px/1 var(--body); color:#0A0A0A; background:#FFFFFF; border:3px solid #0A0A0A;
-    box-shadow:0 1px 4px rgba(0,0,0,0.5); }
+    box-shadow:0 2px 10px rgba(0,0,0,.55); }
   .mk.pickup{ background:var(--green); }
-  .mk.done{ opacity:0.55; }
-  .mk.driver{ width:38px; height:38px; border-radius:19px; background:#0A0A0A; border:3px solid var(--green);
-    box-shadow:0 0 0 6px rgba(92,181,88,0.25); }
-  .recenter{ position:absolute; right:12px; bottom:12px; z-index:500; background:#0A0A0A; color:#fff; border:1px solid var(--line);
-    border-radius:10px; padding:8px 12px; font-size:14px; font-weight:600; }
-  .mapwrap{ position:relative; }
+  .mk.done{ opacity:.45; }
+  .mk .tag{ position:absolute; left:34px; top:50%; transform:translateY(-50%); white-space:nowrap; padding:5px 9px;
+    border-radius:8px; background:#0A0A0A; color:#fff; font:600 13px/1 var(--body); border:1px solid #2E2E2E; }
+  /* the driver: the vehicle seen from above, turned to the road it is on, on a soft green halo that breathes while the
+     position is live. The ETA rides on it, where the eye already is. */
+  .drv{ position:relative; width:56px; height:56px; display:flex; align-items:center; justify-content:center; }
+  .drv::before{ content:''; position:absolute; inset:6px; border-radius:50%; background:rgba(92,181,88,.22);
+    border:2px solid rgba(92,181,88,.85); }
+  .drv::after{ content:''; position:absolute; inset:6px; border-radius:50%; border:2px solid var(--green);
+    animation:ring 2.4s ease-out infinite; }
+  .drv .car{ position:relative; z-index:1; width:22px; height:40px; transition:transform .6s ease; filter:drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
+  .drv.stale::before{ background:rgba(163,163,163,.18); border-color:#6B6B6B; }
+  .drv.stale::after{ display:none; }
+  .drv .chip{ position:absolute; bottom:52px; left:50%; transform:translateX(-50%); white-space:nowrap; padding:5px 9px;
+    border-radius:8px; background:var(--green); color:#0A0A0A; font:600 13px/1 var(--body); box-shadow:0 2px 10px rgba(0,0,0,.5); }
+  .drv.stale .chip{ background:#3A3A3A; color:#fff; }
+  @keyframes ring{ from{ transform:scale(1); opacity:.7 } to{ transform:scale(1.9); opacity:0 } }
+  @keyframes live{ 70%{ box-shadow:0 0 0 7px rgba(92,181,88,0) } 100%{ box-shadow:0 0 0 0 rgba(92,181,88,0) } }
+  @media (prefers-reduced-motion:reduce){ .drv::after, #seen:not(:empty)::before{ animation:none; } .drv .car{ transition:none; } }
+
+  /* on the map: Help where the hand reaches first, re-centre above the sheet */
+  .help{ position:absolute; right:14px; top:14px; z-index:500; display:flex; align-items:center; gap:8px; padding:0 16px; height:44px;
+    border-radius:999px; background:#0A0A0A; color:#fff; border:1px solid #2E2E2E; box-shadow:0 2px 10px rgba(0,0,0,.5);
+    font:600 15px/1 var(--body); text-decoration:none; }
+  .help svg{ color:var(--green); }
+  .recenter{ position:absolute; right:14px; bottom:64px; z-index:500; width:44px; height:44px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer;
+    background:#0A0A0A; color:#fff; border:1px solid #2E2E2E; box-shadow:0 2px 10px rgba(0,0,0,.5); }
+  .recenter:focus-visible, .help:focus-visible{ outline:2px solid var(--green); outline-offset:2px; }
 </style>
 <!-- Vercel Web Analytics: page counts with no cookie. Codes in personal links and every query value except campaign tags are removed before anything is sent. -->
 <script>
@@ -114,7 +159,10 @@ window.va('beforeSend', function (event) {
 </header>
 
 <div id="live" class="hidden">
-  <div class="mapwrap"><div id="map"></div><button class="recenter" id="recenter" type="button">Re-centre</button></div>
+  <div class="mapwrap" id="mapwrap"><div id="map"></div>
+    <a class="help" id="support" href="https://wa.me/27760525398" target="_blank" rel="noopener" data-last-resort="safety"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg>Help</a>
+    <button class="recenter" id="recenter" type="button" aria-label="Re-centre the map" title="Re-centre"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+  </div>
   <div class="panel">
     <p class="status" id="status"></p>
     <p class="sub" id="eta"></p>
@@ -124,19 +172,21 @@ window.va('beforeSend', function (event) {
     <div class="card pin hidden" id="pin">
       <div class="what">Pickup PIN</div>
       <div class="num" id="pin-num"></div>
-      <div class="what">Give this number to the driver when he collects the goods. He cannot start the trip without it.</div>
+      <div class="what">Give this number to the driver when they collect the goods. The trip cannot start without it.</div>
     </div>
 
     <div class="card hidden" id="driver">
       <div class="driver">
-        <div class="avatar" id="avatar"></div>
+        <div class="who" id="who">
+          <img class="vpic hidden" id="vpic" alt="" width="112" height="56" decoding="async" />
+          <div class="avatar" id="avatar"></div>
+        </div>
         <div class="dtext">
-          <div class="dname" id="dname"></div>
+          <div class="plate hidden" id="plate"></div>
           <div class="vehicle" id="vehicle"></div>
           <div class="vehicle hidden" id="vcover">Covered</div>
-          <div class="plate hidden" id="plate"></div>
+          <div class="dname" id="dname"></div>
         </div>
-        <img class="vpic hidden" id="vpic" alt="" width="112" height="56" decoding="async" />
       </div>
     </div>
 
@@ -148,10 +198,8 @@ window.va('beforeSend', function (event) {
       <a class="btn" id="offer-btn" data-offer href="https://book.halamove.co.za/book/?s=trip-page">Book a delivery</a>
     </div>
 
-    <p class="note">Something wrong with this delivery?
-      <a id="support" href="https://wa.me/27760525398" target="_blank" rel="noopener" data-last-resort="safety">WhatsApp HALA MOVE</a>.</p>
     <p class="note">This page updates every 10 seconds. It stops working 30 minutes after delivery.
-      Map data &copy; OpenStreetMap contributors.</p>
+      For anything wrong with this delivery, tap Help on the map.</p>
   </div>
 </div>
 
@@ -168,18 +216,19 @@ window.va('beforeSend', function (event) {
 </div>
 <div id="loading" class="msg"><p>Loading the trip...</p></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"
-  integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
 <script>
 // THE LIVE TRIP PAGE (2026-10-28). halamove.co.za/track/<token> (vercel.json rewrites it here). It asks the
 // backend for the trip every 10 seconds and draws it: the driver, the pickup, each stop and the drop-off.
 // What it is allowed to show is decided on the SERVER by who made the link (backend src/utils/tripLink.js);
 // this page renders whatever it is given and nothing else.
-// Map tiles: OpenStreetMap's own servers, which allow light use with attribution. EXPIRY: if these links
-// are opened thousands of times a day, move to a paid tile provider before OSM asks us to.
+// The map (2026-12-16): Google Maps, the same dark style as the apps, with the road line of the leg the driver is on
+// sent by the server (backend src/utils/liveRouteCache.js, once a minute per job). The key below is a browser key:
+// public by design, locked in Google Cloud to halamove.co.za and to the Maps JavaScript API only. If the map cannot
+// load, the page drops the map and keeps working without it.
 (function () {
   'use strict';
   var API = 'https://hala-backend-production.up.railway.app/api/track/';
+  var MAPS_KEY = 'AIzaSyAHXYgnjCrwWslWorxkKfoXpV8IoU4XCbc';
   var POLL_MS = 10000;
   var m = /^\/track\/([A-Za-z0-9_-]{32})\/?$/.exec(window.location.pathname || '');
   var $ = function (id) { return document.getElementById(id); };
@@ -187,8 +236,7 @@ window.va('beforeSend', function (event) {
   if (!m) { show('invalid'); return; }
   var token = m[1];
 
-  var map = null, layers = null, driverMarker = null, fitted = false, lastView = null, timer = null;
-  var etaLive = null, tickTimer = null;
+  var timer = null, lastView = null, etaLive = null, tickTimer = null;
 
   // "Need something moved?" (2026-11-18). The server says which links offer it (offers_booking: the customer's, a
   // driver's and the recipient's, never the console's or a fleet owner's) and this page only shows it. A tap tells the
@@ -203,9 +251,6 @@ window.va('beforeSend', function (event) {
     });
   });
 
-  // The vehicle the way every HALA MOVE surface names it: in its colour, with the cab as it is, from the sentence the
-  // server sends ("Blue Toyota Hilux (Double Cab)"). An older server sends make and model only; the catalogue model
-  // already starts with the make, so the make is left out when it would read twice.
   function vehicleLine(veh) {
     var v = veh || {};
     if (v.description) return String(v.description);
@@ -223,50 +268,29 @@ window.va('beforeSend', function (event) {
     if (typeof minutes !== 'number' || !Number.isFinite(minutes) || minutes < 0) return null;
     return Math.max(1, Math.round(minutes) - Math.floor(Math.max(0, nowMs - anchorMs) / 60000));
   }
-  function etaLine(e) {
+  // The title, in one line, the way a person asks it: "Pickup in about 20 min". With no live figure, the status.
+  function headline(v, e) {
     var n = e ? etaShown(e.minutes, e.anchor, Date.now()) : null;
-    if (n == null) return '';
-    var leg = e.leg === 'dropoff' ? 'the drop-off' : (e.leg === 'pickup' ? 'the pickup' : 'the next stop');
-    return 'About ' + n + ' min to ' + leg;
+    if (n == null) return v.status.label;
+    var leg = e.leg === 'dropoff' ? 'Drop-off' : (e.leg === 'pickup' ? 'Pickup' : 'Next stop');
+    return leg + ' in about ' + n + ' min';
   }
-  function tickEta() { if (etaLive) $('eta').textContent = etaLine(etaLive); }
+  function tickEta() {
+    if (!etaLive || !lastView) return;
+    $('status').textContent = headline(lastView, etaLive);
+    if (map) drawMap(lastView);
+  }
 
   function minutesAgo(iso) {
     var t = Date.parse(iso);
     return isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 60000)) : null;
   }
-  function icon(cls, text) {
-    return L.divIcon({ className: '', html: '<div class="mk ' + cls + '">' + text + '</div>', iconSize: [30, 30], iconAnchor: [15, 15] });
-  }
-  var TRUCK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5CB558" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.7"/><circle cx="17.5" cy="17.5" r="1.7"/></svg>';
-
-  function ensureMap() {
-    if (map) return;
-    map = L.map('map', { zoomControl: true, attributionControl: true });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
-    layers = L.layerGroup().addTo(map);
-    $('recenter').addEventListener('click', function () { fitted = false; if (lastView) drawMap(lastView); });
-  }
-
-  // A Leaflet tooltip given a STRING sets it as HTML, and an address is typed by a customer. Always a text node.
-  function tip(text) {
-    var el = document.createElement('span');
-    el.textContent = text;
-    return el;
-  }
-  // The driver's photo comes from our own storage. Anything else (a URL a profile could carry) is not loaded,
-  // so the page never calls out to a host we do not run.
   function safePhoto(url) {
     try {
       var u = new URL(url);
       return u.protocol === 'https:' && /\.supabase\.co$/.test(u.hostname) ? u.href : null;
     } catch (e) { return null; }
   }
-
-  // The picture of the vehicle (2026-11-25) comes from our own backend, the host this page already reads the trip from,
-  // and only from its vehicle pictures folder, so nothing in a driver's row can make the page load from anywhere else.
   function vehiclePic(url, api) {
     try {
       if (!url) return null;
@@ -277,47 +301,206 @@ window.va('beforeSend', function (event) {
       return /^\/assets\/vehicles\/[a-z0-9_.]+\.jpg$/.test(u.pathname) ? u.href : null;
     } catch (e) { return null; }
   }
-
   function pointText(p, i, last) {
     if (i === 0) return 'P';
     if (i === last) return 'D';
     return String(i);
   }
 
-  function drawMap(v) {
-    ensureMap();
-    layers.clearLayers();
-    var pts = [];
-    var last = v.route.length - 1;
-    v.route.forEach(function (p, i) {
-      if (p.lat == null || p.lng == null) return;
-      var cls = (i === 0 ? 'pickup' : '') + (p.state === 'done' ? ' done' : '');
-      L.marker([p.lat, p.lng], { icon: icon(cls, pointText(p, i, last)), keyboard: false })
-        .bindTooltip(tip(p.label + (p.address ? ': ' + p.address : '')))
-        .addTo(layers);
-      pts.push([p.lat, p.lng]);
-    });
-    if (pts.length > 1) L.polyline(pts, { color: '#5CB558', weight: 3, opacity: 0.7, dashArray: '6 8' }).addTo(layers);
-    var all = pts.slice();
-    if (v.driver_position) {
-      var dp = [v.driver_position.lat, v.driver_position.lng];
-      driverMarker = L.marker(dp, {
-        icon: L.divIcon({ className: '', html: '<div class="mk driver">' + TRUCK + '</div>', iconSize: [38, 38], iconAnchor: [19, 19] }),
-        zIndexOffset: 1000, keyboard: false
-      }).bindTooltip(tip((v.driver && v.driver.first_name) || 'Driver')).addTo(layers);
-      all.push(dp);
+  // ---- the map --------------------------------------------------------------------------------------------------
+  var STYLE = [   // customer-app src/utils/mapStyle.js, the apps' dark map
+    { elementType: 'geometry', stylers: [{ color: '#1A1A1A' }] },
+    { elementType: 'labels.text.stroke', stylers: [{ color: '#1A1A1A' }] },
+    { elementType: 'labels.text.fill', stylers: [{ color: '#8E8E8E' }] },
+    { featureType: 'administrative.locality', elementType: 'labels.text.fill', stylers: [{ color: '#B0B0B0' }] },
+    { featureType: 'poi', elementType: 'labels.text.fill', stylers: [{ color: '#8E8E8E' }] },
+    { featureType: 'poi.park', elementType: 'geometry', stylers: [{ color: '#1F2B1F' }] },
+    { featureType: 'poi.park', elementType: 'labels.text.fill', stylers: [{ color: '#5CB558' }] },
+    { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#2A2A2A' }] },
+    { featureType: 'road', elementType: 'geometry.stroke', stylers: [{ color: '#1A1A1A' }] },
+    { featureType: 'road', elementType: 'labels.text.fill', stylers: [{ color: '#9E9E9E' }] },
+    { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#3A3A3A' }] },
+    { featureType: 'road.highway', elementType: 'geometry.stroke', stylers: [{ color: '#1A1A1A' }] },
+    { featureType: 'road.highway', elementType: 'labels.text.fill', stylers: [{ color: '#D0D0D0' }] },
+    { featureType: 'transit', elementType: 'geometry', stylers: [{ color: '#2A2A2A' }] },
+    { featureType: 'transit.station', elementType: 'labels.text.fill', stylers: [{ color: '#9E9E9E' }] },
+    { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0A1A24' }] },
+    { featureType: 'water', elementType: 'labels.text.fill', stylers: [{ color: '#4A6478' }] },
+    { featureType: 'water', elementType: 'labels.text.stroke', stylers: [{ color: '#0A1A24' }] },
+    // the web page only: no coloured place pins and grey road numbers, so the driver's road is the one bright thing
+    { featureType: 'poi', elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
+    { featureType: 'transit', elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
+    { featureType: 'road', elementType: 'labels.icon', stylers: [{ saturation: -100 }, { lightness: -35 }] }
+  ];
+  // The vehicle from above, nose up (north): cab and windscreen at the front, the load bed behind.
+  var CAR = '<svg class="car" viewBox="0 0 24 44" aria-hidden="true"><rect x="2" y="2" width="20" height="40" rx="6" fill="#F5F5F5"/>' +
+    '<rect x="4.5" y="8" width="15" height="6" rx="2" fill="#1A1A1A"/><rect x="4.5" y="17" width="15" height="2" rx="1" fill="#BDBDBD"/>' +
+    '<rect x="4.5" y="21" width="15" height="18" rx="2" fill="#E4E4E4" stroke="#BDBDBD" stroke-width="1"/></svg>';
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var map = null, HtmlMarker = null, stopMarkers = [], lines = [], driverMk = null, fitted = false, bearing = 0, prevPos = null;
+
+  function esc(t) {
+    return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
+  // Google's encoded polyline format, decoded to [lat, lng] pairs.
+  function decodeLine(str) {
+    var out = [], i = 0, lat = 0, lng = 0;
+    while (i < str.length) {
+      var shift = 0, res = 0, b;
+      do { b = str.charCodeAt(i++) - 63; res |= (b & 31) << shift; shift += 5; } while (b >= 32 && i < str.length);
+      lat += (res & 1) ? ~(res >> 1) : (res >> 1);
+      shift = 0; res = 0;
+      do { b = str.charCodeAt(i++) - 63; res |= (b & 31) << shift; shift += 5; } while (b >= 32 && i < str.length);
+      lng += (res & 1) ? ~(res >> 1) : (res >> 1);
+      out.push([lat / 1e5, lng / 1e5]);
     }
-    if (!fitted && all.length) {
-      map.fitBounds(L.latLngBounds(all), { padding: [40, 40], maxZoom: 15 });
-      fitted = true;
+    return out;
+  }
+  function dist2(a, b) { var dy = a[0] - b[0], dx = (a[1] - b[1]) * Math.cos(a[0] * Math.PI / 180); return dx * dx + dy * dy; }
+  function bearingOf(a, b) {
+    var p1 = a[0] * Math.PI / 180, p2 = b[0] * Math.PI / 180, dl = (b[1] - a[1]) * Math.PI / 180;
+    var y = Math.sin(dl) * Math.cos(p2), x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+  }
+  // With no road line: a gentle arc, never a straight line, which would read as a road the driver is not on.
+  function arc(a, b) {
+    var dLat = b[0] - a[0], dLng = b[1] - a[1];
+    var c = [(a[0] + b[0]) / 2 + dLng * 0.16, (a[1] + b[1]) / 2 - dLat * 0.16], out = [];
+    for (var i = 0; i <= 24; i++) {
+      var t = i / 24, u = 1 - t;
+      out.push([u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]);
+    }
+    return out;
+  }
+  function ll(p) { return { lat: p[0], lng: p[1] }; }
+
+  function defineMarker() {
+    HtmlMarker = function (pos, html, z) { this.pos = pos; this.div = document.createElement('div'); this.div.className = 'gm';
+      this.div.style.zIndex = z || 1; this.div.innerHTML = html; this.setMap(map); };
+    HtmlMarker.prototype = new google.maps.OverlayView();
+    HtmlMarker.prototype.onAdd = function () { this.getPanes().overlayMouseTarget.appendChild(this.div); };
+    HtmlMarker.prototype.draw = function () {
+      var pt = this.getProjection() && this.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(this.pos[0], this.pos[1]));
+      if (pt) { this.div.style.left = pt.x + 'px'; this.div.style.top = pt.y + 'px'; }
+    };
+    HtmlMarker.prototype.onRemove = function () { if (this.div.parentNode) this.div.parentNode.removeChild(this.div); };
+    HtmlMarker.prototype.moveTo = function (to) {
+      var self = this, from = this.pos.slice();
+      if (REDUCED || dist2(from, to) > 0.0025) { this.pos = to; this.draw(); return; }
+      var t0 = null;
+      function step(ts) {
+        if (t0 == null) t0 = ts;
+        var k = Math.min(1, (ts - t0) / 1200), e = 1 - Math.pow(1 - k, 3);
+        self.pos = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e]; self.draw();
+        if (k < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    };
+  }
+
+  function mapFailed() {
+    $('mapwrap').classList.add('off');
+    map = null;
+  }
+  window.gm_authFailure = mapFailed;   // Google calls this when the key is refused
+  window.__hmMapsReady = function () {
+    try {
+      map = new google.maps.Map($('map'), {
+        center: { lat: -29.86, lng: 31.03 }, zoom: 11, styles: STYLE, backgroundColor: '#1A1A1A',
+        disableDefaultUI: true, clickableIcons: false, keyboardShortcuts: false, gestureHandling: 'greedy'
+      });
+      defineMarker();
+      $('recenter').addEventListener('click', function () { fitted = false; if (lastView) drawMap(lastView); });
+      if (lastView) drawMap(lastView);
+    } catch (e) { mapFailed(); }
+  };
+  (function loadMaps() {
+    var s = document.createElement('script');
+    s.src = 'https://maps.googleapis.com/maps/api/js?key=' + MAPS_KEY + '&v=weekly&loading=async&callback=__hmMapsReady';
+    s.async = true;
+    s.onerror = mapFailed;
+    document.head.appendChild(s);
+  })();
+
+  function clearMap() {
+    stopMarkers.forEach(function (mk) { mk.setMap(null); }); stopMarkers = [];
+    lines.forEach(function (l) { l.setMap(null); }); lines = [];
+  }
+  function line(path, opts) { var l = new google.maps.Polyline(Object.assign({ path: path.map(ll), map: map, clickable: false }, opts)); lines.push(l); }
+
+  function drawMap(v) {
+    if (!map || !HtmlMarker) return;
+    clearMap();
+    var last = v.route.length - 1, stops = [], next = null;
+    v.route.forEach(function (p, i) { if (p.lat != null && p.lng != null) stops.push({ p: p, i: i, ll: [p.lat, p.lng] }); });
+    stops.forEach(function (s) { if (!next && s.p.state === 'next') next = s; });
+    stops.forEach(function (s) { if (!next && s.p.state !== 'done') next = s; });
+
+    var dp = v.driver_position ? [v.driver_position.lat, v.driver_position.lng] : null;
+    var ago = dp && v.driver_position.updated_at ? minutesAgo(v.driver_position.updated_at) : null;
+    var stale = ago != null && ago >= 3;
+
+    // Legs still to come after the next stop: faint dots.
+    var ahead = stops.filter(function (s) { return s.p.state !== 'done'; });
+    for (var k = 0; k + 1 < ahead.length; k++) {
+      line(arc(ahead[k].ll, ahead[k + 1].ll), { strokeOpacity: 0, icons: [{ icon: { path: google.maps.SymbolPath.CIRCLE, scale: 1.6,
+        fillColor: '#FFFFFF', fillOpacity: 0.45, strokeOpacity: 0 }, offset: '0', repeat: '10px' }] });
+    }
+    // The leg the driver is on: the road itself when the server sent it, joined to where the driver is now.
+    var leg = null;
+    if (dp && next) {
+      if (v.route_line && v.route_line.polyline && v.route_line.to === next.i) {
+        var road = decodeLine(String(v.route_line.polyline));
+        if (road.length > 1) {
+          var best = 0;
+          for (var j = 1; j < road.length; j++) if (dist2(road[j], dp) < dist2(road[best], dp)) best = j;
+          leg = [dp].concat(road.slice(best + 1));
+          if (leg.length < 2) leg.push(next.ll);
+        }
+      }
+      if (!leg) leg = arc(dp, next.ll);
+      if (!stale) line(leg, { strokeColor: '#5CB558', strokeOpacity: 0.18, strokeWeight: 12, zIndex: 1 });
+      line(leg, { strokeColor: stale ? '#8A8A8A' : '#5CB558', strokeOpacity: stale ? 0.7 : 1, strokeWeight: 5, zIndex: 2 });
+    }
+
+    stops.forEach(function (s) {
+      var cls = (s.i === 0 ? 'pickup' : '') + (s.p.state === 'done' ? ' done' : '');
+      var html = '<div class="mk ' + cls + '" title="' + esc(s.p.label + (s.p.address ? ': ' + s.p.address : '')) + '">' +
+        esc(pointText(s.p, s.i, last)) + (s === next ? '<span class="tag">' + esc(s.p.label) + '</span>' : '') + '</div>';
+      stopMarkers.push(new HtmlMarker(s.ll, html, 2));
+    });
+
+    if (dp) {
+      // Facing: along the road it is on, else from where it last was.
+      if (leg && leg.length > 1 && dist2(leg[0], leg[1]) > 1e-9) bearing = bearingOf(leg[0], leg[1]);
+      else if (prevPos && dist2(prevPos, dp) > 2e-8) bearing = bearingOf(prevPos, dp);
+      prevPos = dp;
+      var n = etaLive ? etaShown(etaLive.minutes, etaLive.anchor, Date.now()) : null;
+      var html = '<div class="drv' + (stale ? ' stale' : '') + '" title="' + esc((v.driver && v.driver.first_name) || 'Driver') + '">' +
+        (n != null ? '<span class="chip">' + n + ' min</span>' : '') +
+        CAR.replace('class="car"', 'class="car" style="transform:rotate(' + Math.round(bearing) + 'deg)"') + '</div>';
+      if (!driverMk) driverMk = new HtmlMarker(dp, html, 5);
+      else { driverMk.div.innerHTML = html; driverMk.moveTo(dp); }
+    } else if (driverMk) { driverMk.setMap(null); driverMk = null; }
+
+    if (!fitted) {
+      // Frame what matters now: the driver and the road to the next stop. With no driver yet, the whole trip.
+      var frame = dp && next ? (leg || [dp, next.ll]) : stops.map(function (s) { return s.ll; }).concat(dp ? [dp] : []);
+      if (frame.length) {
+        var b = new google.maps.LatLngBounds();
+        frame.forEach(function (p) { b.extend(ll(p)); });
+        map.fitBounds(b, { top: 80, bottom: 96, left: 48, right: 48 });
+        google.maps.event.addListenerOnce(map, 'idle', function () { if (map.getZoom() > 16) map.setZoom(16); });
+        fitted = true;
+      }
     }
   }
 
+  // ---- the panel ------------------------------------------------------------------------------------------------
   function render(v) {
     lastView = v;
     show('live');
     $('ref').textContent = 'Trip ' + v.job_ref;
-    $('status').textContent = v.status.label;
 
     var etaText = '';
     etaLive = null;
@@ -330,8 +513,9 @@ window.va('beforeSend', function (event) {
     } else if (v.eta && typeof v.eta.minutes === 'number') {
       var age = Number.isFinite(v.eta.age_s) ? v.eta.age_s : 0;
       etaLive = { minutes: v.eta.minutes, leg: v.eta.leg, anchor: Date.now() - age * 1000 };
-      etaText = etaLine(etaLive);
+      etaText = v.status.label;   // the figure is in the title; the line under it says what is happening
     }
+    $('status').textContent = headline(v, etaLive);
     $('eta').textContent = etaText;
 
     // The driver's "I'm on my way" (2026-12-15): sent only while he is coming to the pickup. A time, nothing else.
@@ -370,6 +554,7 @@ window.va('beforeSend', function (event) {
       if (photo) {
         var img = document.createElement('img');
         img.className = 'avatar'; img.alt = ''; img.src = photo;
+        img.style.position = 'static'; img.style.border = '0';
         img.onerror = function () { av.textContent = (d.first_name || 'D').charAt(0); };
         av.appendChild(img);
       } else {
@@ -384,11 +569,13 @@ window.va('beforeSend', function (event) {
       if (pic) {
         if (vp.getAttribute('src') !== pic) vp.src = pic;
         vp.alt = vehicleLine(veh) || 'The vehicle';
-        vp.onerror = function () { vp.classList.add('hidden'); };
+        vp.onerror = function () { vp.classList.add('hidden'); $('who').classList.add('nopic'); };
         vp.classList.remove('hidden');
+        $('who').classList.remove('nopic');
       } else {
         vp.classList.add('hidden');
         vp.removeAttribute('src');
+        $('who').classList.add('nopic');
       }
       $('vcover').classList.toggle('hidden', veh.cover !== 'covered');
       $('plate').classList.toggle('hidden', !veh.registration);
@@ -420,7 +607,7 @@ window.va('beforeSend', function (event) {
 
     $('offer').classList.toggle('hidden', v.offers_booking !== true);
 
-    // last-resort: safety - the "Something wrong with this delivery?" line, with the trip named
+    // last-resort: safety - the Help button on the map, with the trip named
     $('support').href = 'https://wa.me/' + String(v.support_whatsapp || '+27760525398').replace(/[^0-9]/g, '') +
       '?text=' + encodeURIComponent('Hi HALA MOVE, I am following trip ' + v.job_ref + '.');
 
