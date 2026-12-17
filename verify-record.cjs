@@ -87,7 +87,7 @@ let ok = res.fails.length === 0 && res.pass > 0;
 if (process.argv.includes('--prove')) {
   const breaks = [
     ['the section shown before the figures arrive', (s) => s.replace(/(<section class="rec" id="record"[^>]*)\shidden>/, '$1>')],
-    ['a figure written into the heading', (s) => s.replace('Every delivery, on the record.', '21 deliveries, on the record.')],
+    ['a figure written into the heading', (s) => s.replace('Every delivery, on the record', '21 deliveries, on the record')],
     ['the figures read from somewhere else', (s) => s.replace(URL_, 'https://example.com/record')],
     ['any present value accepted as a figure', (s) => s.replace("if (typeof v !== 'number' || !isFinite(v) || Math.floor(v) !== v || v < 0) return null;", 'if (v === undefined) return null;')],
     ['figures that contradict each other shown', (s) => s.replace(' || r.rated_five > r.rated', '')],
