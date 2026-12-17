@@ -13,7 +13,7 @@
 //
 // THE RULES
 //   1. Every page is in the site's system (it carries the site's bar, <nav id="main-nav">) or is one of the task pages
-//      below, which keep a person on one job (pay, refund, track, reset a password, get a quote, delete an account)
+//      below, which keep a person on one job (pay, refund, track, cover a booking, reset a password, get a quote, delete an account)
 //      and carry no menu by design. A new page has to choose.
 //   2. Every page in the system defines the same colour tokens with the same values, and no others.
 //   3. No page paints the old customer blue.
@@ -39,7 +39,7 @@ const fs = require('fs');
 const path = require('path');
 const ROOT = __dirname;
 
-const TASK_PAGES = ['delete-account.html', 'paid.html', 'payment-cancelled.html', 'pool.html', 'quote.html', 'refund.html', 'reset-password.html', 'track.html'];
+const TASK_PAGES = ['cover.html', 'delete-account.html', 'paid.html', 'payment-cancelled.html', 'pool.html', 'quote.html', 'refund.html', 'reset-password.html', 'track.html'];
 const SHARED_BAR = ['creator.html', 'download.html', 'driver-invite.html', 'guides.html', 'invite.html'];
 const OWN_LINK = { 'download.html': ['/download', 'Download'], 'guides.html': ['/guides', 'Guides'] };
 const CODE_PAGES = { 'invite.html': 'INVITE', 'driver-invite.html': 'DRIVER-INVITE', 'creator.html': 'CREATOR' };
