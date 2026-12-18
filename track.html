@@ -82,6 +82,15 @@
   li.done .ptitle, li.done .paddr{ opacity:0.6; }
   .btn{ display:block; text-align:center; background:var(--green); color:#0A0A0A; font-weight:600; font-size:17px;
     text-decoration:none; padding:14px; border-radius:12px; margin-top:16px; }
+  /* The receipt card (2026-12-18): "I received it" with the delivery code, or "something is wrong" without one. */
+  .rc label{ display:block; font-size:14px; color:var(--muted, #9A9A9A); margin:10px 0 6px; }
+  .rc input, .rc select, .rc textarea{ width:100%; box-sizing:border-box; font:inherit; font-size:17px; color:var(--text);
+    background:transparent; border:1px solid var(--line); border-radius:10px; padding:12px; }
+  .rc input.code{ letter-spacing:8px; font-size:24px; text-align:center; max-width:180px; }
+  .rc .btn{ margin-top:12px; width:100%; box-sizing:border-box; border:0; cursor:pointer; font-family:inherit; }
+  .rc .btn.ghost{ border:1px solid var(--line); }
+  .rc .linkish{ background:none; border:0; color:var(--text); text-decoration:underline; font:inherit; font-size:15px; padding:12px 0 0; cursor:pointer; }
+  .rc .said{ margin-top:10px; font-size:15px; }
   .btn.ghost{ background:transparent; color:var(--text); border:1px solid var(--line); }
   .offer-h{ font-size:19px; font-weight:600; margin:0 0 4px;font-family:var(--disp);letter-spacing:-.012em;line-height:1.2}
   .msg .btn{ max-width:320px; margin:20px auto 0; }
@@ -192,6 +201,32 @@ window.va('beforeSend', function (event) {
     </div>
 
     <div class="card"><ol class="route" id="route"></ol></div>
+
+    <div class="card rc hidden" id="receipt">
+      <p class="offer-h" id="rc-h">Got your goods?</p>
+      <div id="rc-form">
+        <p class="sub">Check them first. Then type the delivery code from your text message to confirm you received them.</p>
+        <label for="rc-code">Delivery code</label>
+        <input class="code" id="rc-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" />
+        <button class="btn" type="button" id="rc-ok">I received and checked my goods</button>
+        <button class="linkish" type="button" id="rc-wrong-open">Something is wrong</button>
+        <div class="hidden" id="rc-wrong">
+          <label for="rc-outcome">What happened?</label>
+          <select id="rc-outcome">
+            <option value="not_received">I did not receive them</option>
+            <option value="missing_items">Something is missing</option>
+            <option value="damaged">Something is damaged</option>
+            <option value="wrong_items">These are not my goods</option>
+            <option value="partial">Only part of it arrived</option>
+            <option value="other">Something else</option>
+          </select>
+          <label for="rc-note">Tell us more (optional)</label>
+          <textarea id="rc-note" rows="3" maxlength="500"></textarea>
+          <button class="btn ghost" type="button" id="rc-report">Report it</button>
+        </div>
+      </div>
+      <p class="said" id="rc-said" role="status" aria-live="polite"></p>
+    </div>
 
     <div class="card hidden" id="offer">
       <p class="offer-h">Need something moved?</p>
@@ -661,6 +696,9 @@ window.va('beforeSend', function (event) {
     });
 
     $('offer').classList.toggle('hidden', v.offers_booking !== true);
+    // The receipt card (2026-12-18). Shown on the customer's and the receiver's links once the goods are on the way. Once
+    // a word is recorded it stays thanked across refreshes, in this tab only.
+    $('receipt').classList.toggle('hidden', v.can_report_receipt !== true);
 
     // last-resort: safety - the Help button on the map, with the trip named
     $('support').href = 'https://wa.me/' + String(v.support_whatsapp || '+27760525398').replace(/[^0-9]/g, '') +
@@ -668,6 +706,42 @@ window.va('beforeSend', function (event) {
 
     drawMap(v);
   }
+
+  // RECEIPT (2026-12-18, backend services/deliveryReceipt.js). Evidence only: it moves no money and no status. The code
+  // is typed here and sent once; it is never kept on the page or in the address.
+  var rcBusy = false;
+  function rcSay(t) { $('rc-said').textContent = t; }
+  function rcDone(t) { $('rc-form').classList.add('hidden'); $('rc-h').textContent = 'Thank you'; rcSay(t); }
+  function rcSend(body) {
+    if (rcBusy) return;
+    rcBusy = true; rcSay('Sending...');
+    fetch(API + token + '/receipt', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (j) { return { status: res.status, j: j }; }); })
+      .then(function (r) {
+        rcBusy = false;
+        var e = r.j && r.j.error;
+        if (r.status === 200 && r.j.verified) return rcDone('Your receipt is recorded. Thank you for checking.');
+        if (r.status === 200 && r.j.recorded) return rcDone('We have your report and will look into it. If you need help now, tap Help on the map.');
+        if (e === 'WRONG_CODE') return rcSay('That code does not match. Check your text message.' + (r.j.tries_left > 0 ? ' ' + r.j.tries_left + ' tries left.' : ''));
+        if (e === 'TOO_MANY_TRIES') return rcSay('Too many tries. Tap Help on the map and we will confirm it with you.');
+        if (e === 'CODE_NEEDED') return rcSay('Type the 4-digit delivery code from your text message.');
+        if (e === 'NO_CODE_ON_THIS_JOB') return rcSay('This trip has no delivery code. If something is wrong, use Something is wrong.');
+        if (e === 'NOT_ON_ITS_WAY') return rcSay('Your goods are not on the way yet.');
+        if (r.status === 410) { stop(); show('ended'); return; }
+        rcSay('That did not go through. Check your connection and try again.');
+      })
+      .catch(function () { rcBusy = false; rcSay('That did not go through. Check your connection and try again.'); });
+  }
+  $('rc-ok').addEventListener('click', function () {
+    var c = String($('rc-code').value || '').replace(/[^0-9]/g, '');
+    if (c.length !== 4) return rcSay('Type the 4-digit delivery code from your text message.');
+    rcSend({ outcome: 'received_ok', code: c });
+    $('rc-code').value = '';
+  });
+  $('rc-wrong-open').addEventListener('click', function () { $('rc-wrong').classList.remove('hidden'); $('rc-outcome').focus(); });
+  $('rc-report').addEventListener('click', function () {
+    rcSend({ outcome: $('rc-outcome').value, note: String($('rc-note').value || '').slice(0, 500) });
+  });
 
   function poll() {
     fetch(API + token, { cache: 'no-store' }).then(function (res) {
