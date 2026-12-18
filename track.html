@@ -49,6 +49,7 @@
     box-shadow:0 0 0 0 rgba(92,181,88,.6); animation:live 2s ease-out infinite; }
   #seen.stale::before{ background:var(--amber); animation:none; }
   .stale{ color:var(--amber); }
+  #seen.stale{ color:inherit; }   /* the dot carries the amber; the words stay calm (2026-12-18) */
 
   .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-top:14px; }
   /* The driver card: who is coming and what to look for at the gate. The vehicle in its colour with the driver's face
@@ -284,6 +285,18 @@ window.va('beforeSend', function (event) {
   function minutesAgo(iso) {
     var t = Date.parse(iso);
     return isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 60000)) : null;
+  }
+  // What the driver's location tells the customer (2026-12-18). A phone sends its location as it moves and sometimes
+  // stops sending while it drives, so an old fix proves nothing either way: never an alarm, never blame, and the trip
+  // is still on until its status says otherwise. The server says live, earlier or unseen (tripLink.js driver_seen).
+  function seenLine(seen, key) {
+    if (!seen || key === 'arrived' || key === 'loading') return null;
+    var after = ' Phones can pause sharing their location, so your trip is still on. Tap Help if you would like us to check.';
+    if (seen.state === 'live') return { text: "Driver's location is live", amber: false };
+    if (seen.state === 'earlier' && Number.isFinite(seen.minutes)) {
+      return { text: 'We last saw your driver on the map ' + seen.minutes + ' min ago.' + after, amber: true };
+    }
+    return { text: 'We cannot see your driver on the map right now.' + after, amber: true };
   }
   function safePhoto(url) {
     try {
@@ -570,14 +583,16 @@ window.va('beforeSend', function (event) {
     var seen = $('seen');
     seen.classList.remove('stale');
     seen.textContent = '';
-    if (v.driver_position && v.driver_position.updated_at) {
+    // An older server sends no driver_seen: read it from the position's time, the same 3 minutes.
+    var ds = v.driver_seen;
+    if (!ds && v.driver_position && v.driver_position.updated_at) {
       var ago = minutesAgo(v.driver_position.updated_at);
-      if (ago != null && ago >= 3) {
-        seen.textContent = 'Driver\'s location last updated ' + ago + ' min ago';
-        seen.classList.add('stale');
-      } else {
-        seen.textContent = 'Driver\'s location is live';
-      }
+      ds = ago == null ? null : { state: ago >= 3 ? 'earlier' : 'live', minutes: ago };
+    }
+    var sl = seenLine(ds, v.status && v.status.key);
+    if (sl) {
+      seen.textContent = sl.text;
+      if (sl.amber) seen.classList.add('stale');
     }
 
     $('pin').classList.toggle('hidden', !v.pickup_pin);
