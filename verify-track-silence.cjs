@@ -18,16 +18,18 @@ if (seenLine) {
   const live = seenLine({ state: 'live', minutes: 1 }, 'en_route');
   check('live reads live', live && live.text === "Driver's location is live" && !live.amber, JSON.stringify(live));
   const q = seenLine({ state: 'earlier', minutes: 17 }, 'en_route');
-  check('quiet names the minutes', q && /17 min ago/.test(q.text), JSON.stringify(q));
-  check('quiet says the trip is still on', q && /still on/.test(q.text));
-  check('quiet explains phones pause', q && /phone/i.test(q.text));
+  check('earlier names the minutes', q && /last location update was 17 minutes ago/.test(q.text), JSON.stringify(q));
+  check('earlier says the booking is still active', q && /Your booking is still active/.test(q.text));
+  check('earlier says live tracking is unavailable', q && /Live tracking is temporarily unavailable/.test(q.text));
   check('quiet points to Help', q && /Help/.test(q.text));
   check('quiet never blames the driver', q && !/not moving|stopped|late|not coming/i.test(q.text), q && q.text);
   check('an earlier fix shows the amber dot, calm text', q && q.amber === true);
   const q1 = seenLine({ state: 'earlier', minutes: 1 }, 'en_route');
-  check('one minute reads "1 min"', q1 && /1 min ago/.test(q1.text));
+  check('one minute reads "1 minute"', q1 && /was 1 minute ago/.test(q1.text));
   const u = seenLine({ state: 'unseen', minutes: null }, 'en_route');
-  check('unseen gives no minutes and says the trip is still on', u && !/min ago/.test(u.text) && /still on/.test(u.text), u && u.text);
+  check('unseen gives no minutes and says the booking is active', u && !/ago/.test(u.text) && /still active/.test(u.text), u && u.text);
+  const done = seenLine({ state: 'earlier', minutes: 5 }, 'completed');
+  check('a finished job never says the booking is active', done && !/still active/.test(done.text), done && done.text);
   check('no state, no line', seenLine(null, 'en_route') === null);
   check('arrived and loading need no location line', seenLine({ state: 'earlier', minutes: 30 }, 'arrived') === null && seenLine({ state: 'earlier', minutes: 30 }, 'loading') === null);
 }

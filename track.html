@@ -291,12 +291,14 @@ window.va('beforeSend', function (event) {
   // is still on until its status says otherwise. The server says live, earlier or unseen (tripLink.js driver_seen).
   function seenLine(seen, key) {
     if (!seen || key === 'arrived' || key === 'loading') return null;
-    var after = ' Phones can pause sharing their location, so your trip is still on. Tap Help if you would like us to check.';
     if (seen.state === 'live') return { text: "Driver's location is live", amber: false };
+    // Section 33 A7 (2026-12-18). The active-booking sentence only while the job is live on the road.
+    var active = key === 'en_route' || key === 'in_transit' || key === 'accepted' || key === 'scheduled';
+    var tail = ' Live tracking is temporarily unavailable.' + (active ? ' Your booking is still active.' : '') + ' Tap Help if you need assistance.';
     if (seen.state === 'earlier' && Number.isFinite(seen.minutes)) {
-      return { text: 'We last saw your driver on the map ' + seen.minutes + ' min ago.' + after, amber: true };
+      return { text: "Your driver's last location update was " + seen.minutes + (seen.minutes === 1 ? ' minute' : ' minutes') + ' ago.' + tail, amber: true };
     }
-    return { text: 'We cannot see your driver on the map right now.' + after, amber: true };
+    return { text: tail.slice(1), amber: true };
   }
   function safePhoto(url) {
     try {
