@@ -107,6 +107,12 @@ window.va('beforeSend', function (event) {
     <button class="btn ghost hidden" id="change" type="button">Change these details</button>
   </div>
 
+  <div class="card hidden" id="reuse">
+    <p id="reuse-text"></p>
+    <button class="btn" id="reuse-yes" type="button">Yes</button>
+    <button class="btn ghost" id="reuse-other" type="button">Use another account</button>
+  </div>
+
   <form class="card hidden" id="form" autocomplete="off" novalidate>
     <label for="bank">Your bank<span class="req" aria-hidden="true"> *</span></label>
     <select id="bank" required><option value="">Choose your bank</option></select>
@@ -163,6 +169,7 @@ window.va('beforeSend', function (event) {
   if (!m) { show('invalid'); return; }
   var token = m[1];
   var view = null;
+  var useOther = false;   // she chose "Use another account" over the details she already gave
 
   function rands(n) {
     var v = Number(n);
@@ -238,7 +245,12 @@ window.va('beforeSend', function (event) {
       $('g-holder').textContent = d.account_holder || '';
     }
     $('change').classList.toggle('hidden', !(d && v.open_for_details));
-    $('form').classList.toggle('hidden', !(v.open_for_details && !d));
+    // DETAILS SHE ALREADY GAVE (2026-12-21): another unpaid refund of hers holds them, so she confirms instead of
+    // retyping. The server rebuilds them itself; this page only ever sees the bank and last 4 digits.
+    var offer = !!(v.reuse && v.open_for_details && !d && !useOther);
+    $('reuse').classList.toggle('hidden', !offer);
+    if (offer) $('reuse-text').textContent = 'Pay this to your ' + v.reuse.bank + ' account ending ' + v.reuse.last4 + '?';
+    $('form').classList.toggle('hidden', !(v.open_for_details && !d) || offer);
     $('cancel').classList.add('hidden');
     if (v.open_for_details) fillForm(v);
     $('help-text').textContent = help;
@@ -268,6 +280,26 @@ window.va('beforeSend', function (event) {
   }
 
   $('retry').addEventListener('click', load);
+  $('reuse-other').addEventListener('click', function () { useOther = true; if (view) render(view); });
+  $('reuse-yes').addEventListener('click', function () {
+    var btn = $('reuse-yes');
+    btn.disabled = true; btn.textContent = 'Sending...';
+    fetch(API + token, {
+      method: 'POST', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reuse: true }),
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (b) { return { status: res.status, body: b }; });
+    }).then(function (r) {
+      btn.disabled = false; btn.textContent = 'Yes';
+      if (r.status === 200 && r.body.saved) { view.details = r.body.details; return render(view); }
+      if (r.status === 404) return show('invalid');
+      // Nothing to reuse any more, or the refund moved on: show the form, or reload the refund's state.
+      if (r.status === 409 && r.body.code === 'reuse_unavailable') { useOther = true; render(view); return setError(r.body.error); }
+      if (r.status === 410 || r.status === 409) return load();
+      show('down');
+    }).catch(function () { btn.disabled = false; btn.textContent = 'Yes'; show('down'); });
+  });
   $('change').addEventListener('click', function () {
     $('given').classList.add('hidden');
     $('form').classList.remove('hidden');
