@@ -97,6 +97,7 @@
           ['panel_van', 'Panel Van', 'Enclosed and dry, for stock and appliances.'],
           ['truck_1ton', '1 Ton Truck', 'Pallets, appliances and bulky furniture. Includes the Hyundai H100.'],
           ['truck_4ton', '4 Ton Truck', 'A full load of stock, furniture or supplies.'],
+          ['truck_8ton', '6 to 8 Ton Truck', 'Bulk stock, pallets and building materials.'],
           ['not_sure', 'Not sure, help me choose']
         ],
         req: 'Choose a vehicle size, or Not sure.' },
@@ -147,6 +148,7 @@
           ['panel_van', 'Panel Van', 'e.g. Quantum, Sprinter, Transit'],
           ['truck_1ton', '1 Ton Truck', 'e.g. H100, K2700'],
           ['truck_4ton', '4 Ton Truck', 'e.g. Hino 300, Isuzu N-Series'],
+          ['truck_8ton', '6 to 8 Ton Truck', 'e.g. Isuzu F-Series, Hino 500'],
           ['other_vehicle', 'Something else']
         ],
         other: { when: 'other_vehicle', key: 'vehicle_other', label: 'Which vehicles?', max: 80 },

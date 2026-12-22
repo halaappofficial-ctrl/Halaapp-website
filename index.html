@@ -671,7 +671,7 @@ window.va('beforeSend', function (event) {
       backend public-assets/vehicles/<name>.<version>.large.jpg, 1640 x 820, saved here at 480 / 800 / 1200 / 1640 wide so
       a retina screen gets a sharp vehicle). Never a driver's own photo. The sizes, their order and the line under
       each name are the app's size picker (customer-app src/constants/vehicleCatalog.js TIER_ORDER and TIER_BLURBS):
-      change them there first; the same five lines are in assets/lead-form.js. Offers go to drivers whose vehicle can
+      change them there first; the same lines are in assets/lead-form.js. Offers go to drivers whose vehicle can
       carry the size (backend src/utils/vehicleCapability.js). "Book" goes to the customer app and "I drive one" to
       the driver app, through /get and /drive (middleware.js sends iPhone to the App Store, everything else to Google
       Play) with a web- code per vehicle, so each tap shows as website traffic in Play Console and Apple analytics.
@@ -682,7 +682,7 @@ window.va('beforeSend', function (event) {
   <div class="stage" role="region" aria-roledescription="carousel" aria-labelledby="rail-heading">
   <button class="rail-arrow prev" type="button" aria-label="Previous vehicle" aria-controls="hero-rail"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <ul class="rail" id="hero-rail" role="list" tabindex="0" aria-label="Vehicle sizes">
-   <li class="rail-card" aria-roledescription="slide" aria-label="1 of 5">
+   <li class="rail-card" aria-roledescription="slide" aria-label="1 of 6">
     <h3 class="rail-name"><a href="/bakkie-hire-durban" aria-label="Small Bakkie: Bakkie hire in Durban">Small Bakkie</a></h3>
     <p class="rail-fits">Boxes, parcels, a chair or light stock</p>
     <div class="rail-acts">
@@ -700,7 +700,7 @@ window.va('beforeSend', function (event) {
      <li><picture><source type="image/webp" srcset="/images/vehicles/half_ton_trailer.v2-480.webp"><img src="/images/vehicles/half_ton_trailer.v2-480.jpg" width="480" height="240" alt="A white half-ton bakkie towing a trailer" decoding="async"></picture><span aria-hidden="true">Trailer</span></li>
     </ul>
    </li>
-   <li class="rail-card" aria-roledescription="slide" aria-label="2 of 5">
+   <li class="rail-card" aria-roledescription="slide" aria-label="2 of 6">
     <h3 class="rail-name"><a href="/bakkie-hire-durban" aria-label="Large Bakkie: Bakkie hire in Durban">Large Bakkie</a></h3>
     <p class="rail-fits">Stock, building supplies, a lounge suite</p>
     <div class="rail-acts">
@@ -718,7 +718,7 @@ window.va('beforeSend', function (event) {
      <li><picture><source type="image/webp" srcset="/images/vehicles/double_cab_trailer.v2-480.webp"><img src="/images/vehicles/double_cab_trailer.v2-480.jpg" width="480" height="240" alt="A white double cab bakkie towing a trailer" loading="lazy" decoding="async"></picture><span aria-hidden="true">Trailer</span></li>
     </ul>
    </li>
-   <li class="rail-card" aria-roledescription="slide" aria-label="3 of 5">
+   <li class="rail-card" aria-roledescription="slide" aria-label="3 of 6">
     <h3 class="rail-name"><a href="/panel-van-hire-durban" aria-label="Panel Van: Panel van hire in Durban">Panel Van</a></h3>
     <p class="rail-fits">Enclosed and dry, for stock and appliances</p>
     <div class="rail-acts">
@@ -731,7 +731,7 @@ window.va('beforeSend', function (event) {
      <img src="/images/vehicles/panel_van.v2-1200.jpg" width="1200" height="600" alt="A white panel van" loading="lazy" decoding="async">
     </picture>
    </li>
-   <li class="rail-card" aria-roledescription="slide" aria-label="4 of 5">
+   <li class="rail-card" aria-roledescription="slide" aria-label="4 of 6">
     <h3 class="rail-name"><a href="/truck-hire-durban" aria-label="1 Ton Truck: Truck hire in Durban">1 Ton Truck</a></h3>
     <p class="rail-fits">Pallets, appliances and bulky furniture</p>
     <div class="rail-acts">
@@ -749,7 +749,7 @@ window.va('beforeSend', function (event) {
      <li><picture><source type="image/webp" srcset="/images/vehicles/dropside_trailer.v2-480.webp"><img src="/images/vehicles/dropside_trailer.v2-480.jpg" width="480" height="240" alt="A white one-ton drop-side truck towing a trailer" loading="lazy" decoding="async"></picture><span aria-hidden="true">Trailer</span></li>
     </ul>
    </li>
-   <li class="rail-card" aria-roledescription="slide" aria-label="5 of 5">
+   <li class="rail-card" aria-roledescription="slide" aria-label="5 of 6">
     <h3 class="rail-name"><a href="/truck-hire-durban" aria-label="4 Ton Truck: Truck hire in Durban">4 Ton Truck</a></h3>
     <p class="rail-fits">A full load of stock, furniture or supplies</p>
     <div class="rail-acts">
@@ -762,6 +762,19 @@ window.va('beforeSend', function (event) {
      <img src="/images/vehicles/box_truck.v2-1200.jpg" width="1200" height="600" alt="A white 4-ton box truck" loading="lazy" decoding="async">
     </picture>
    </li>
+   <li class="rail-card" aria-roledescription="slide" aria-label="6 of 6">
+    <h3 class="rail-name"><a href="/truck-hire-durban" aria-label="6 to 8 Ton Truck: Truck hire in Durban">6 to 8 Ton Truck</a></h3>
+    <p class="rail-fits">Bulk stock, pallets and building materials</p>
+    <div class="rail-acts">
+     <a class="rail-book" href="https://book.halamove.co.za/book/?s=web-hero-8t" aria-label="Book a move with a 6 to 8 ton truck, no app needed">Book a move</a>
+     <a class="rail-drive" href="/drive?s=web-herod-8t" data-desk="/download" aria-label="I drive a 6 to 8 ton truck: get the driver app">I drive one</a>
+    </div>
+    <a class="rail-app" href="/get?s=web-hero-8t" data-desk="/download">or get the app</a>
+    <picture class="rail-pic">
+     <source type="image/webp" srcset="/images/vehicles/large_box_truck.v2-480.webp 480w, /images/vehicles/large_box_truck.v2-800.webp 800w, /images/vehicles/large_box_truck.v2-1200.webp 1200w, /images/vehicles/large_box_truck.v2-1640.webp 1640w" sizes="(min-width:960px) 820px, calc(100vw - 64px)">
+     <img src="/images/vehicles/large_box_truck.v2-1200.jpg" width="1200" height="600" alt="A white 6 to 8 ton box truck" loading="lazy" decoding="async">
+    </picture>
+   </li>
   </ul>
   <button class="rail-arrow next" type="button" aria-label="Next vehicle" aria-controls="hero-rail"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
@@ -772,6 +785,7 @@ window.va('beforeSend', function (event) {
     <button class="rail-dot" type="button" aria-label="Panel Van" aria-controls="hero-rail" aria-current="false"><i></i></button>
     <button class="rail-dot" type="button" aria-label="1 Ton Truck" aria-controls="hero-rail" aria-current="false"><i></i></button>
     <button class="rail-dot" type="button" aria-label="4 Ton Truck" aria-controls="hero-rail" aria-current="false"><i></i></button>
+    <button class="rail-dot" type="button" aria-label="6 to 8 Ton Truck" aria-controls="hero-rail" aria-current="false"><i></i></button>
    </div>
    <button class="rail-play" id="rail-play" type="button" aria-controls="hero-rail" data-state="play" aria-label="Play the vehicles"><svg class="i-pause" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="2.5" y="1.5" width="3" height="11" rx="1" fill="currentColor"/><rect x="8.5" y="1.5" width="3" height="11" rx="1" fill="currentColor"/></svg><svg class="i-play" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3.5 1.8v10.4c0 .6.7 1 1.2.7l8.1-5.2c.5-.3.5-1.1 0-1.4L4.7 1.1c-.5-.3-1.2.1-1.2.7z" fill="currentColor"/></svg><svg class="i-replay" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8a5 5 0 1 0 1.6-3.7M3 2.5v2.8h2.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>

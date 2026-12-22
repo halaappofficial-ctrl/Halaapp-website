@@ -8,14 +8,14 @@
 //
 // THE RULE (2026-11-15): the hero is three words, one line and the vehicles. "Once someone's eyes land on any of our
 // material they get to know who we are and what problems we are here to solve" - so the reading is capped, and the
-// picture (the five vehicle sizes) carries the rest, each leading to the customer app or the driver app.
+// picture (the vehicle sizes, six since 2026-12-22) carries the rest, each leading to the customer app or the driver app.
 //
 // What breaks it silently, and is therefore checked here:
 //   1. A rail element tagged data-motion-hero-el. assets/motion.js pre-hides every tagged hero element and animates
 //      only five named keys, so a tagged rail would sit at opacity 0 for every visitor with JavaScript on.
 //   2. A store link without its web- code, or with a code middleware.js would reject (it allows [A-Za-z0-9_-]{1,32})
 //      or file as a printed board (any code not starting with a known prefix reads as 'qr').
-//   3. A picture that is not on disk, or a size that is not the app's (the five lines are the app's size picker,
+//   3. A picture that is not on disk, or a size that is not the app's (the lines are the app's size picker,
 //      mirrored in assets/lead-form.js; this compares the two so they cannot drift apart).
 //   4. The words creeping back: the hero text (eyebrow, heading, line) stays within 25 words.
 //   5. Book going anywhere but the web booking. It answers in production since 2026-11-16 (book.halamove.co.za,
@@ -53,6 +53,7 @@ const SIZES = [   // order = the app's TIER_ORDER; image = backend CATEGORY_IMAG
   { code: 'van', name: 'Panel Van', img: 'panel_van', vars: ['panel_van'] },
   { code: '1t', name: '1 Ton Truck', img: 'dropside', vars: ['dropside', 'dropside_box', 'dropside_trailer'] },
   { code: '4t', name: '4 Ton Truck', img: 'box_truck', vars: ['box_truck'] },
+  { code: '8t', name: '6 to 8 Ton Truck', img: 'large_box_truck', vars: ['large_box_truck'] },
 ];
 const MAX_HERO_WORDS = 25;
 
@@ -87,12 +88,12 @@ function check(html, leadForm) {
     if (/<a [^>]*href=/.test(between)) fails.push('a door sits ahead of the vehicles; booking starts from the vehicle cards');
   }
 
-  // 2 + 3. five cards, in order, each with its picture, its line and both doors
+  // 2 + 3. one card per size, in order, each with its picture, its line and both doors
   const cards = rail.split(/<li class="rail-card"[^>]*>/).slice(1);
   if (cards.length !== SIZES.length) fails.push('the rail has ' + cards.length + ' cards, the app has ' + SIZES.length + ' sizes');
   const lines = {};
   // only the size picker's own rows (keyed by the app's tier codes); the file carries other lists of the same shape
-  for (const m of leadForm.matchAll(/\['(bakkie_small|bakkie_large|panel_van|truck_1ton|truck_4ton)', '([^']+)', '([^']+)'\]/g)) {
+  for (const m of leadForm.matchAll(/\['(bakkie_small|bakkie_large|panel_van|truck_1ton|truck_4ton|truck_8ton)', '([^']+)', '([^']+)'\]/g)) {
     if (!(m[2] in lines)) lines[m[2]] = m[3];
   }
   SIZES.forEach((sz, i) => {
