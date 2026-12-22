@@ -137,6 +137,17 @@ function uncoveredForms(files) {
     if (COVERED[name]) continue;
     const fields = (html.match(/<(input|select|textarea)\b[^>]*>/gi) || [])
       .filter((t) => !/type="(hidden|range)"/i.test(t) && !/aria-hidden="true"/i.test(t));
+    if (name === 'index.html') {
+      const allowed = ['goods','other-vehicle'];
+      for (const id of allowed) {
+        const tag = fields.find(t => t.startsWith('<select ') && t.includes('id="'+id+'"'));
+        if (!tag || /\brequired\b|aria-required/.test(tag) || !html.includes('<label for="'+id+'">')) {
+          fails.push('index.html: the optional chooser '+id+' must be labelled and optional');
+        }
+      }
+      if (fields.length !== allowed.length) fails.push('index.html: unexpected form field');
+      continue;
+    }
     if (fields.length) fails.push(name + ': ' + fields.length + ' field(s) a visitor fills, not covered by this check');
   }
   return fails;

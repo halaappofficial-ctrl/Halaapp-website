@@ -7,7 +7,7 @@ const pages = [
   {
     file: 'student-moving-durban.html',
     checks: [
-      ['title tag', '<title>Student Moving Durban from R150 | UKZN, DUT, MUT | HALA MOVE</title>'],
+      ['title tag', '<title>Student moving in Durban | HALA MOVE</title>'],
       // The bare URL was a substring of the schema "@id" below, so this check passed on the SCHEMA
       // block even with the real tag pointing at the dead domain - proven by mutation 2026-09-08.
       // Matching the whole tag is the difference between checking the canonical and checking that
@@ -17,7 +17,7 @@ const pages = [
       ['schema service type', '"serviceType": "Student Moving"'],
       ['schema faq id', 'student-moving-durban#faq'],
       ['schema breadcrumb name', '"name": "Student Moving Durban"'],
-      ['h1', '<h1 class="page-title">Student Deliveries in Durban</h1>'],
+      ['h1', '<h1 class="page-title">Move to or from student accommodation in Durban</h1>'],
       // INVERTED 2026-11-02, the same way as the 858ba97 block below. This was mustContain, so the suite
       // DEMANDED a launch-date claim on a platform that went live in July 2026 (both apps in both
       // stores). A sensor that demands a false line is a hazard: anyone 'fixing' the page to make it
@@ -30,10 +30,10 @@ const pages = [
       ['Varsity College', 'Varsity College'],
       ['King Shaka airport', 'King Shaka'],
       ['parents tracking', 'parents'],
-      ['PayFast escrow', 'PayFast'],
+      ['PayFast checkout', 'PayFast'],
       ['R150 anchor', 'R150'],
       ['registration week', 'registration week'],
-      ['SA ID verified', 'South African ID'],
+      ['SA ID submitted', 'South African ID'],
       ['FAQ how much', 'How much does a student delivery cost'],
       ['toc present', 'On this page'],
       ['bakkie link', 'href="/bakkie-hire-durban"'],
@@ -49,14 +49,14 @@ const pages = [
   {
     file: 'business-transport-durban.html',
     checks: [
-      ['title tag', '<title>Business Transport Durban | Contracts from R5,000/month | HALA MOVE</title>'],
+      ['title tag', '<title>Business transport and deliveries in Durban | HALA MOVE</title>'],
       ['canonical', '<link rel="canonical" href="https://www.halamove.co.za/business-transport-durban">'],
       ['schema webpage id', '"@id": "https://www.halamove.co.za/business-transport-durban#webpage"'],
       ['schema service type', '"serviceType": "Business Transport Contracts"'],
       ['schema faq id', 'business-transport-durban#faq'],
       ['schema breadcrumb name', '"name": "Business Transport Durban"'],
       ['schema offer price', '"price": "5000"'],
-      ['h1', '<h1 class="page-title">Business Transport in Durban</h1>'],
+      ['h1', '<h1 class="page-title">Business deliveries in Durban</h1>'],
       // INVERTED 2026-11-02, the same way as the 858ba97 block below. This was mustContain, so the suite
       // DEMANDED a launch-date claim on a platform that went live in July 2026 (both apps in both
       // stores). A sensor that demands a false line is a hazard: anyone 'fixing' the page to make it
@@ -89,7 +89,7 @@ const pages = [
       ['fleet dashboard', 'fleet dashboard'],
       ['cold chain declined, not offered', 'cold-chain consignments are not currently offered'],
       ['no 8-ton truck claim (858ba97)', null, '8-ton'],
-      ['PayFast mentioned', 'verified'],
+      ['business route and collection times', 'weekly volumes'],
       // contact@, not business@ (2026-09-08). brand-manifest.json declares exactly ONE address
       // and business@ is not it; whether that mailbox exists is unknowable from this repo, and a
       // dead address on a B2B enquiry route loses the lead outright. Guarded site-wide by

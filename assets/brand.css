@@ -1,0 +1,51 @@
+/* HALA MOVE website tokens. Core values come from brand-manifest.json.
+   Surface steps, text hierarchy and families come from index.html at 4bc40a6. */
+:root{
+  --hm-green:#5CB558;
+  --hm-black:#0A0A0A;
+  --hm-surface:#1A1A1A;
+  --hm-text:#FFFFFF;
+  --hm-secondary:#AAAAAA;
+  --hm-quiet:#999;
+  --hm-line:#333;
+  --hm-heading:'Outfit','Outfit Fallback',system-ui,sans-serif;
+  --hm-copy:'Barlow','Barlow Fallback',system-ui,sans-serif;
+  --hm-ring:2px solid var(--hm-green);
+}
+:focus-visible{outline:var(--hm-ring);outline-offset:4px}
+.hm-info{color:var(--hm-secondary);font:1.08rem/1.55 var(--hm-copy);max-width:65ch;margin:1rem 0}
+.hm-info a,.hm-inline{color:var(--hm-green);text-decoration:underline;text-underline-offset:.2em}
+.hm-note{margin:1rem auto;color:var(--hm-secondary);font:1rem/1.5 var(--hm-copy);max-width:60ch}
+.hm-go{display:inline-flex;align-items:center;justify-content:center;gap:1.5rem;background:var(--hm-green);color:var(--hm-black)!important;border-radius:var(--r,8px);min-height:50px;padding:.85rem 1.4rem;text-decoration:none!important;font:600 1.08rem/1.25 var(--hm-copy);cursor:pointer}
+.hm-go:hover{box-shadow:0 0 0 2px var(--hm-black),0 0 0 3px var(--hm-green)}
+.hm-go:active{box-shadow:inset 0 0 0 2px var(--hm-black)}
+.hm-route{margin:1.5rem 0;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.hm-route a:not(.hm-go){color:var(--hm-green);text-decoration:underline;text-underline-offset:.2rem}
+.hm-lead{border:1px solid var(--hm-line);border-radius:var(--rl,14px);background:var(--hm-surface);padding:clamp(18px,4vw,32px);margin:1.8rem 0}
+.hm-lead h2{margin-top:0!important;font:600 clamp(1.5rem,4vw,2.3rem)/1.15 var(--hm-heading);color:var(--hm-text)}
+.hm-lead p{color:var(--hm-secondary);margin:.85rem 0;max-width:66ch}
+.hm-lead strong{color:var(--hm-text)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}.hm-go{transition:none!important}}
+.city .hm-route{justify-content:center}
+.city .m-kicker{color:var(--hm-green);font:600 .875rem var(--hm-copy);letter-spacing:.12em;text-transform:uppercase}
+.city-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:16px;margin:20px 0}
+.city-grid a{display:flex;flex-direction:column;gap:10px;padding:18px;background:var(--hm-surface);border:1px solid var(--hm-line);border-radius:14px;color:var(--hm-text);text-decoration:none}
+.city-grid img{width:100%;height:auto}
+.city-grid span{flex:1;color:var(--hm-secondary)}
+.city-grid b{color:var(--hm-green)}
+.city-grid a:hover{border-color:var(--hm-green)}
+button.faq-q{width:100%;text-align:left;background:transparent;border:0;font-family:var(--hm-copy);color:var(--hm-text)}
+.faq-a[aria-hidden=true]{visibility:hidden}
+.faq-item.open .faq-a{max-height:none}
+.move .m-kicker a{letter-spacing:.11em;font-size:.86rem;text-decoration:none}
+.move .m-kicker a:hover{text-decoration:underline}
+.move .m-kicker a:focus-visible{outline-offset:3px}
+
+/* Shared aliases override the inline legacy fallbacks when this sheet is available. */
+:root{--g:var(--hm-green);--bg:var(--hm-black);--s2:var(--hm-surface);--t:var(--hm-text);--disp:var(--hm-heading);--body:var(--hm-copy)}
+.wa-float,.wa-float:hover{background:var(--hm-green);color:var(--hm-black);animation:none;box-shadow:none}
+@media(min-width:769px){body:has([data-move]) .wa-float{bottom:16px;right:12px}}
+button.faq-q:focus-visible{outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+@media(max-width:760px){body:has(.hm-lead) .page-hero{padding:40px 0 30px}body:has(.hm-lead) .page-body{padding:16px 0 40px}}

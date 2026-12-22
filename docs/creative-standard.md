@@ -1,0 +1,7 @@
+## Permanent creative instruction | 22 December 2026
+
+Every HALA MOVE prototype and implementation starts with the current approved identity. Verify the website brand-manifest.json, original logo, app theme sources and production type and colour declarations first. Use shared tokens and official artwork. Preserve brand green #5CB558, background #0A0A0A, raised surface #1A1A1A and text #FFFFFF unless the authoritative identity is explicitly changed. Preserve Outfit for display and Barlow for website body text. Preserve the current logo and both existing application icons. Icon exploration is closed and declined. The founder reserves future identity work for a professional artist.
+
+Use authentic approved photography with correct body, proportions, shadows and perspective. Reject artificial generic illustrations, guessed dimensions and distorted views. If evidence or rights are missing, retain the approved photograph or omit the interaction. Confirm the supported configuration separately from the image. Keep commercial decisions, user consent and technical accuracy independent of visual polish.
+
+Before handoff, retrieve previous founder corrections, distinguish exploratory work from approved implementation, compare actual mobile and desktop screenshots against the production identity, exercise keyboard, touch, failure and motion settings, and review the visual result alongside technical checks. A mockup or passing test confers no deployment authority.
