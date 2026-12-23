@@ -43,6 +43,9 @@ const TELLS = [
   ['hover lift (translateY on hover)', /:hover[^{]*\{[^}]*translateY\(-/g, 0],
   ['animated arrow', /@keyframes\s+\w*(arrow|nudge|bounce)\w*/gi, 0],
   ['big radius (>= 20px, not a circle or pill)', /border-radius:\s*(2\d|3[0-57-9])px/g, 0],
+  // A 999px pill is fine on a button; on a block with real vertical padding it draws an oval that clips its own text
+  // (download, invite and guides cards, 2026-12-23). The size check above exempts pills, so this one closes the gap.
+  ['pill radius on a padded block (draws an oval)', /\{[^}]*?(border-radius:\s*(999|9999)px[^}]*padding:\s*(2[4-9]|[3-9]\d|\d{3})px|padding:\s*(2[4-9]|[3-9]\d|\d{3})px[^}]*border-radius:\s*(999|9999)px)[^}]*\}/g, 0],
 ];
 
 const PROVE = args.includes('--prove');
@@ -72,6 +75,7 @@ if (PROVE) {
     ['numbered sections (01 02 03)', add('<div>01</div>')],
     ['hover lift (translateY on hover)', css('.x:hover{transform:translateY(-4px)}')],
     ['big radius (>= 20px, not a circle or pill)', css('.x{border-radius:24px}')],
+    ['pill radius on a padded block (draws an oval)', css('.x{border-radius:999px;padding:36px 32px}')],
     ['the word "real" as a selling word', add('<p>Real people.</p>')],
   ];
   let ok = 0;
