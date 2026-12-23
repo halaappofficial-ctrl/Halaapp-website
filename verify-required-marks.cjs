@@ -31,7 +31,7 @@ const vm = require('vm');
 
 const ROOT = __dirname;
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
-const COVERED = { 'refund.html': 1, 'reset-password.html': 1 };
+const COVERED = { 'refund.html': 1, 'reset-password.html': 1, 'track.html': 1 };
 
 function between(src, a, b) {
   const i = src.indexOf(a);
@@ -130,6 +130,31 @@ function checkResetPassword(html) {
   return fails;
 }
 
+// ---- 4b. the trip page's receipt card (2026-12-23) -------------------------------------------------------
+// "Got your goods?": the delivery code is required to say "I received them" (the page refuses anything but 4
+// digits), "What happened?" is required to report a problem (a select always carries an answer), the note is
+// optional. Three fields, each label says which it is.
+function checkTrack(html) {
+  const fails = [];
+  const card = between(html, '<div class="card rc hidden" id="receipt">', '<p class="said"');
+  if (!card) return ['track.html: the receipt card not found'];
+  const labels = card.match(/<label\b[^>]*>[\s\S]*?<\/label>/g) || [];
+  if (labels.length !== 3) fails.push('track.html: expected 3 field labels in the receipt card, found ' + labels.length);
+  const star = (l) => /class="req"[^>]*>\s*\*<\/span>/.test(l);
+  for (const l of labels) {
+    const text = l.replace(/<[^>]+>/g, '').trim();
+    if (/for="rc-note"/.test(l)) { if (!/\(optional\)/.test(l) || star(l)) fails.push('track.html: "' + text + '" must say "(optional)" and carry no star'); }
+    else if (!star(l)) fails.push('track.html: "' + text + '" carries no star');
+  }
+  const fields = card.match(/<(input|select|textarea)\b[^>]*>/gi) || [];
+  if (fields.length !== 3) fails.push('track.html: expected 3 fields in the receipt card, found ' + fields.length + ' (a new one needs its own rule here)');
+  if (!/if \(c\.length !== 4\)/.test(html)) fails.push('track.html: a missing delivery code is no longer refused, so the star lies');
+  if (!/\.req\{\s*color:#FF4444/i.test(html)) fails.push('track.html: the star is not coloured #FF4444');
+  const outside = html.replace(card, '').match(/<(input|select|textarea)\b[^>]*>/gi) || [];
+  if (outside.filter((t) => !/type="(hidden|range)"/i.test(t) && !/aria-hidden="true"/i.test(t)).length) fails.push('track.html: a field outside the receipt card is not covered');
+  return fails;
+}
+
 // ---- 5. no uncovered form ------------------------------------------------------------------------------
 function uncoveredForms(files) {
   const fails = [];
@@ -158,6 +183,7 @@ function runAll(src) {
     ['lead form', checkLeadForm(src.js, src.css)],
     ['refund details', checkRefund(src.refund)],
     ['password reset', checkResetPassword(src.reset)],
+    ['trip page receipt', checkTrack(src.track)],
     ['other pages', uncoveredForms(src.pages)],
   ];
 }
@@ -169,6 +195,7 @@ const SRC = {
   refund: read('refund.html'),
   index: read('index.html'),
   reset: read('reset-password.html'),
+  track: read('track.html'),
   pages,
 };
 
@@ -194,6 +221,8 @@ if (process.argv.includes('--prove')) {
     ['a reset label without the star', { reset: (s) => swap(s, 'Type it again<span class="req" aria-hidden="true"> *</span>', 'Type it again') }],
     ['a reset with no length check', { reset: (s) => swap(s, 'if (pw.length < MIN', 'if (false') }],
     ['a reset with no match check', { reset: (s) => swap(s, 'if (pw !== pw2)', 'if (false)') }],
+    ['a receipt code label without the star', { track: (s) => swap(s, 'Delivery code<span class="req" aria-hidden="true"> *</span>', 'Delivery code') }],
+    ['a receipt with no code check', { track: (s) => swap(s, 'if (c.length !== 4)', 'if (false)') }],
     ['a new page with a form', { pages: (p) => p.concat([['new.html', '<form><input type="text" name="x"></form>']]) }],
   ];
   let caught = 0;

@@ -84,12 +84,13 @@
     text-decoration:none; padding:14px; border-radius:12px; margin-top:16px; }
   /* The receipt card (2026-12-18): "I received it" with the delivery code, or "something is wrong" without one. */
   .rc label{ display:block; font-size:14px; color:var(--muted, #9A9A9A); margin:10px 0 6px; }
-  .rc input, .rc select, .rc textarea{ width:100%; box-sizing:border-box; font:inherit; font-size:17px; color:var(--text);
+  .req{ color:#FF4444; font-weight:600; }
+  .rc input, .rc select, .rc textarea{ width:100%; box-sizing:border-box; font-family:var(--body); font-weight:400; font-size:17px; color:var(--text);
     background:transparent; border:1px solid var(--line); border-radius:10px; padding:12px; }
   .rc input.code{ letter-spacing:8px; font-size:24px; text-align:center; max-width:180px; }
   .rc .btn{ margin-top:12px; width:100%; box-sizing:border-box; border:0; cursor:pointer; font-family:inherit; }
   .rc .btn.ghost{ border:1px solid var(--line); }
-  .rc .linkish{ background:none; border:0; color:var(--text); text-decoration:underline; font:inherit; font-size:15px; padding:12px 0 0; cursor:pointer; }
+  .rc .linkish{ background:none; border:0; color:var(--text); text-decoration:underline; font-family:var(--body); font-weight:400; font-size:15px; padding:12px 0 0; cursor:pointer; }
   .rc .said{ margin-top:10px; font-size:15px; }
   .btn.ghost{ background:transparent; color:var(--text); border:1px solid var(--line); }
   .offer-h{ font-size:19px; font-weight:600; margin:0 0 4px;font-family:var(--disp);letter-spacing:-.012em;line-height:1.2}
@@ -206,12 +207,12 @@ window.va('beforeSend', function (event) {
       <p class="offer-h" id="rc-h">Got your goods?</p>
       <div id="rc-form">
         <p class="sub">Check them first. Then type the delivery code from your text message to confirm you received them.</p>
-        <label for="rc-code">Delivery code</label>
+        <label for="rc-code">Delivery code<span class="req" aria-hidden="true"> *</span></label>
         <input class="code" id="rc-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" />
         <button class="btn" type="button" id="rc-ok">I received and checked my goods</button>
         <button class="linkish" type="button" id="rc-wrong-open">Something is wrong</button>
         <div class="hidden" id="rc-wrong">
-          <label for="rc-outcome">What happened?</label>
+          <label for="rc-outcome">What happened?<span class="req" aria-hidden="true"> *</span></label>
           <select id="rc-outcome">
             <option value="not_received">I did not receive them</option>
             <option value="missing_items">Something is missing</option>
