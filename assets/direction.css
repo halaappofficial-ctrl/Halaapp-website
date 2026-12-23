@@ -90,7 +90,9 @@
 #record .record-card{display:block;padding:18px}
 #record strong{display:block;margin-bottom:8px}
 }
-@media(max-width:415px){.move .m-stage .directions{display:none}.move .m-list button{padding:10px}}
+.move .m-stage-book{display:none}
+@media(max-width:760px){.move .m-stage .m-stage-book{display:inline-flex;align-items:center;min-height:44px;margin-top:6px}.move .m-tools .m-tools-book{display:none}}
+@media(max-width:415px){.move .m-stage .m-row{flex-wrap:wrap}.move .m-stage .directions{margin-left:auto}.move .m-list button{padding:10px}}
 @media(prefers-reduced-motion:reduce){.move *{transition:none!important;animation:none!important}}
 
 .move [data-enhance][inert]{visibility:hidden}
