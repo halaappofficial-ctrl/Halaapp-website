@@ -88,7 +88,11 @@
   .rc input, .rc select, .rc textarea{ width:100%; box-sizing:border-box; font-family:var(--body); font-weight:400; font-size:17px; color:var(--text);
     background:transparent; border:1px solid var(--line); border-radius:10px; padding:12px; }
   .rc input.code{ letter-spacing:8px; font-size:24px; text-align:center; max-width:180px; }
-  .rc .btn{ margin-top:12px; width:100%; box-sizing:border-box; border:0; cursor:pointer; font-family:inherit; }
+  .tip-row{ display:flex; gap:8px; margin-top:10px; }
+.tip-row button{ flex:1; padding:12px 0; border-radius:10px; border:1px solid var(--line); background:transparent; color:var(--text); font-family:inherit; font-size:17px; cursor:pointer; }
+.tip-row button[aria-pressed="true"]{ border-color:var(--text); font-weight:600; }
+.rc .opt{ font-size:13px; }
+.rc .btn{ margin-top:12px; width:100%; box-sizing:border-box; border:0; cursor:pointer; font-family:inherit; }
   .rc .btn.ghost{ border:1px solid var(--line); }
   .rc .linkish{ background:none; border:0; color:var(--text); text-decoration:underline; font-family:var(--body); font-weight:400; font-size:15px; padding:12px 0 0; cursor:pointer; }
   .rc .said{ margin-top:10px; font-size:15px; }
@@ -227,6 +231,18 @@ window.va('beforeSend', function (event) {
         </div>
       </div>
       <p class="said" id="rc-said" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="card rc hidden" id="tip">
+      <p class="offer-h" id="tip-h">Thank your driver with a tip</p>
+      <div id="tip-form">
+        <p class="sub" id="tip-sub">All of it goes to your driver, less PayFast's card fee. You pay through PayFast, the same checkout HALA MOVE uses for every booking.</p>
+        <div class="tip-row" id="tip-presets" role="group" aria-label="Tip amount"></div>
+        <label for="tip-other">Another amount <span class="opt">(optional)</span></label>
+        <input id="tip-other" type="number" inputmode="decimal" min="10" max="1000" step="1" placeholder="R10 to R1000" />
+        <button class="btn" type="button" id="tip-pay">Tip with PayFast</button>
+      </div>
+      <p class="said" id="tip-said" role="status" aria-live="polite"></p>
     </div>
 
     <div class="card hidden" id="offer">
@@ -700,6 +716,7 @@ window.va('beforeSend', function (event) {
     // The receipt card (2026-12-18). Shown on the customer's and the receiver's links once the goods are on the way. Once
     // a word is recorded it stays thanked across refreshes, in this tab only.
     $('receipt').classList.toggle('hidden', v.can_report_receipt !== true);
+    tipCheck(v);
 
     // last-resort: safety - the Help button on the map, with the trip named
     $('support').href = 'https://wa.me/' + String(v.support_whatsapp || '+27760525398').replace(/[^0-9]/g, '') +
@@ -707,6 +724,57 @@ window.va('beforeSend', function (event) {
 
     drawMap(v);
   }
+
+  // TIP (2026-12-23, backend services/tips.js + routes/track.js). Once the goods are delivered the page asks the server,
+  // at most once a minute, whether a tip can be sent from this link (the customer's and the receiver's links only; the
+  // job must be completed). The card shows only when it can. Paying opens PayFast, the job checkout's own gateway.
+  var tipAskedAt = 0, tipState = null, tipAmt = 50, tipBusy = false;
+  function tipSay(t) { $('tip-said').textContent = t; }
+  function rands(n) { n = Number(n); return 'R' + (Math.round(n * 100) % 100 === 0 ? String(Math.round(n)) : n.toFixed(2)); }
+  function tipDraw() {
+    var s = tipState;
+    var show = !!(s && s.can_tip);
+    $('tip').classList.toggle('hidden', !show);
+    if (!show) return;
+    if (s.tipped) {
+      $('tip-form').classList.add('hidden'); $('tip-h').textContent = 'Thank you for the tip';
+      tipSay('Your driver received your ' + rands(s.tipped_total) + ' tip.');
+      return;
+    }
+    var row = $('tip-presets'); row.textContent = '';
+    (s.presets || [20, 50, 100]).forEach(function (p) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = rands(p); b.setAttribute('aria-pressed', String(Number(p) === Number(tipAmt)));
+      b.onclick = function () { tipAmt = Number(p); $('tip-other').value = ''; tipDraw(); };
+      row.appendChild(b);
+    });
+  }
+  function tipCheck(v) {
+    if (!v || !v.status || v.status.key !== 'delivered') return;
+    if (tipState && (tipState.tipped || !tipState.can_tip) && tipState.final) return;
+    if (Date.now() - tipAskedAt < 60000) return;
+    tipAskedAt = Date.now();
+    fetch(API + token + '/tip', { cache: 'no-store' })
+      .then(function (res) { if (res.status === 404) { tipState = { can_tip: false, final: true }; return null; } return res.ok ? res.json() : null; })
+      .then(function (j) { if (j) tipState = j; tipDraw(); })
+      .catch(function () {});
+  }
+  $('tip-pay').onclick = function () {
+    if (tipBusy || !tipState) return;
+    var other = String($('tip-other').value || '').trim();
+    var amt = other ? Number(other) : tipAmt;
+    var min = tipState.min || 10, max = tipState.max || 1000;
+    if (!isFinite(amt) || amt < min || amt > max || Math.round(amt * 100) !== amt * 100) return tipSay('Choose a tip from ' + rands(min) + ' to ' + rands(max) + '.');
+    tipBusy = true; tipSay('Opening PayFast...');
+    fetch(API + token + '/tip', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ amount: amt }) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (j) { return { status: res.status, j: j }; }); })
+      .then(function (r) {
+        if (r.status === 200 && r.j.payment_url) { window.location.href = r.j.payment_url; return; }
+        tipBusy = false;
+        tipSay((r.j && r.j.message) || 'We could not open PayFast. Please try again.');
+      })
+      .catch(function () { tipBusy = false; tipSay('We could not reach HALA MOVE. Check your connection and try again.'); });
+  };
 
   // RECEIPT (2026-12-18, backend services/deliveryReceipt.js). Evidence only: it moves no money and no status. The code
   // is typed here and sent once; it is never kept on the page or in the address.

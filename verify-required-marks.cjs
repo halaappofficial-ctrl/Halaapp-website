@@ -150,7 +150,15 @@ function checkTrack(html) {
   if (fields.length !== 3) fails.push('track.html: expected 3 fields in the receipt card, found ' + fields.length + ' (a new one needs its own rule here)');
   if (!/if \(c\.length !== 4\)/.test(html)) fails.push('track.html: a missing delivery code is no longer refused, so the star lies');
   if (!/\.req\{\s*color:#FF4444/i.test(html)) fails.push('track.html: the star is not coloured #FF4444');
-  const outside = html.replace(card, '').match(/<(input|select|textarea)\b[^>]*>/gi) || [];
+  // The tip card (2026-12-23): one field, another amount, optional - its label says so and carries no star.
+  const tipCard = (html.match(/<div class="card rc hidden" id="tip">[\s\S]*?\n    <\/div>\n/) || [''])[0];
+  if (tipCard) {
+    const tf = tipCard.match(/<(input|select|textarea)\b[^>]*>/gi) || [];
+    if (tf.length !== 1) fails.push('track.html: expected 1 field in the tip card, found ' + tf.length + ' (a new one needs its own rule here)');
+    const tl = (tipCard.match(/<label for="tip-other">[\s\S]*?<\/label>/) || [''])[0];
+    if (!/\(optional\)/.test(tl) || star(tl)) fails.push('track.html: the tip amount must say "(optional)" and carry no star');
+  }
+  const outside = html.replace(card, '').replace(tipCard, '').match(/<(input|select|textarea)\b[^>]*>/gi) || [];
   if (outside.filter((t) => !/type="(hidden|range)"/i.test(t) && !/aria-hidden="true"/i.test(t)).length) fails.push('track.html: a field outside the receipt card is not covered');
   return fails;
 }
