@@ -97,3 +97,12 @@
 
 .move [data-enhance][inert]{visibility:hidden}
 .move .body-options{min-height:46px}
+
+/* Item search (DEMAND22C a, 2026-12-24): South African words find booking catalogue items; picked ones travel as keys. */
+.item-find{margin-top:12px}
+.move .item-find input{width:100%;height:52px;box-sizing:border-box;font:400 1.08rem var(--hm-copy);color:var(--hm-text);background:var(--hm-surface);border:1px solid var(--hm-line);border-radius:var(--r);padding:10px 16px;color-scheme:dark}
+.move .item-find input:focus-visible{outline:var(--hm-ring);outline-offset:4px}
+.item-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.item-chips:empty{display:none}
+.move .item-chips button{min-height:44px;font-weight:400;border-radius:999px}
+.move #item-picked button{border-color:var(--hm-green);color:var(--hm-green)}

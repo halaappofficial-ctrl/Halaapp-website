@@ -178,7 +178,12 @@ function uncoveredForms(files) {
           fails.push('index.html: the optional chooser '+id+' must be labelled and optional');
         }
       }
-      if (fields.length !== allowed.length) fails.push('index.html: unexpected form field');
+      // The item search (DEMAND22C a, 2026-12-24): optional, labelled, never required.
+      const search = fields.find(t => t.startsWith('<input ') && t.includes('id="item-search"'));
+      if (!search || /\brequired\b|aria-required/.test(search) || !html.includes('<label for="item-search"')) {
+        fails.push('index.html: the item search must be labelled and optional');
+      }
+      if (fields.length !== allowed.length + 1) fails.push('index.html: unexpected form field');
       continue;
     }
     if (fields.length) fails.push(name + ': ' + fields.length + ' field(s) a visitor fills, not covered by this check');
