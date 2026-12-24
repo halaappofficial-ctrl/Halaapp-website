@@ -1071,6 +1071,15 @@ window.va('beforeSend', function (event) {
 <h3>Location Data</h3>
 <p>The HALA MOVE driver app collects your GPS location while you are marked as &ldquo;Online&rdquo; and during active jobs. This data is used to show your location to customers on the live tracking map, to calculate estimated arrival times, and to maintain an audit trail for dispute resolution. During an active job it continues while the app is in the background, so the customer can follow the delivery, and your phone shows a notification for as long as it does. Location data is <strong>not</strong> collected when the app is closed or when you are marked &ldquo;Offline&rdquo;. It is not used for advertising and is not shared with any advertising network.</p>
 
+<h3>Customer Location</h3>
+<p>The HALA MOVE customer app and the online booking page use your location in three ways, and only if you allow it on your phone or in your browser:</p>
+<ul>
+ <li><strong>Drivers near you.</strong> When you open the app, your approximate location (rounded to about one kilometre) is used to show how many approved drivers can reach you. It is used for that answer only and is not stored.</li>
+ <li><strong>Proof for both sides.</strong> When you post a delivery, pay, confirm a delivery, cancel or report a problem, we record where you were at that moment and how accurate the reading was. If a customer and a driver disagree about what happened, this record and the driver&rsquo;s route let us check the facts fairly for both. If you have not allowed location, we record only that no position was available, and nothing you do is blocked.</li>
+ <li><strong>Safety.</strong> When you press the SOS button, your position is sent with the alert so help can find you.</li>
+</ul>
+<p>Your recorded positions are seen only by HALA MOVE staff investigating a dispute or a safety report. They are never shown to the driver, never used for advertising and never sold.</p>
+
 <h3>Job and Transaction Data</h3>
 <p>We collect records of every job completed on the platform, including pickup and dropoff addresses, item descriptions, job status updates with timestamps, photos taken at pickup and delivery, the accepted bid amount, the platform fee charged, and the payout made to the driver. This data is stored to support dispute resolution, to generate earnings summaries, and to provide customers with a record of their move history.</p>
 
@@ -1095,7 +1104,7 @@ window.va('beforeSend', function (event) {
  <li><strong>Contractual necessity:</strong> We process driver identity and vehicle data to verify your eligibility to operate as an independent service provider on the platform.</li>
  <li><strong>Contractual necessity:</strong> We process payment data to calculate driver payouts and to facilitate customer payments through PayFast.</li>
  <li><strong>Legitimate interest:</strong> We process job history and performance data to maintain your rating profile, which is a core feature of the platform&rsquo;s trust system.</li>
- <li><strong>Legitimate interest:</strong> We process GPS trail data and timestamped photos to investigate and resolve disputes between customers and drivers.</li>
+ <li><strong>Legitimate interest:</strong> We process GPS trail data, the positions recorded at key moments of a job, and timestamped photos to investigate and resolve disputes between customers and drivers fairly for both.</li>
  <li><strong>Legitimate interest:</strong> We process usage and device data to maintain the security and technical performance of the platform.</li>
  <li><strong>Consent:</strong> We send push notifications based on your consent, given when you first install and open the HALA MOVE app. You may withdraw this consent at any time through your device notification settings, or through the &ldquo;Special messages&rdquo; setting inside the app.</li>
  <li><strong>Legitimate interest (existing customers and drivers):</strong> We send occasional service messages about your own account, for example that your driver verification is still incomplete, that you have not been online recently, or that a newer version of the app is available. These go to people who already hold an account with us, they relate to the service you signed up for, and every one of them tells you how to stop receiving them. See &ldquo;Service Messages &amp; Check-Ins&rdquo; below.</li>
@@ -1139,11 +1148,11 @@ window.va('beforeSend', function (event) {
 <h2 class="section-anchor" id="location-data">Location Data: Special Notice</h2>
 <p>Because location data is particularly sensitive, we want to be clear about exactly how it works on the HALA MOVE platform.</p>
 <ul>
- <li>Location data is collected from drivers only.</li>
- <li>It is only collected while the driver app is open and the driver is marked as &ldquo;Online&rdquo;, or during an active job.</li>
+ <li>Customers&rsquo; location is recorded only at the moments listed under Customer Location above (posting, paying, confirming delivery, cancelling, reporting a problem, and SOS), seen only by HALA MOVE staff investigating a dispute or safety report, and never shown to the driver.</li>
+ <li>Drivers&rsquo; location is only collected while the driver app is open and the driver is marked as &ldquo;Online&rdquo;, or during an active job.</li>
  <li>During an active job it continues while the app is in the background, so the customer can follow the delivery, and the driver&rsquo;s phone shows a notification for as long as it does. It stops when the job ends or the driver closes the app, and it is never collected in the background outside an active job.</li>
  <li>It is shown to the customer who accepted that driver&rsquo;s bid, for the duration of the job, and to anyone holding a live trip link for that job until 30 minutes after delivery. A fleet owner the driver has agreed to join sees the driver&rsquo;s last known position.</li>
- <li>It is stored for 30 days for dispute resolution purposes and then permanently deleted. If a dispute is raised, a simplified copy of the trip&rsquo;s route is kept with the dispute record.</li>
+ <li>Drivers&rsquo; routes and customers&rsquo; recorded positions are stored for 30 days for dispute resolution and then permanently deleted. While a dispute or safety report on that job is open, they are kept until it is closed. If a dispute is raised, a simplified copy of the trip&rsquo;s route is kept with the dispute record.</li>
  <li>It is never shared with any advertising network, data broker, or third party for any commercial purpose.</li>
 </ul>
 
@@ -1212,6 +1221,7 @@ window.va('beforeSend', function (event) {
   <tr><td>Bank account details</td><td>Duration of account + 5 years</td><td>Financial record-keeping obligations</td></tr>
   <tr><td>Job and transaction records</td><td>5 years from job date</td><td>Financial and legal record-keeping</td></tr>
   <tr><td>GPS location history</td><td>30 days</td><td>Dispute resolution, then deleted</td></tr>
+  <tr><td>Customer position at posting, payment, delivery, cancellation or a reported problem</td><td>30 days, or until an open dispute or safety report on the job is closed</td><td>Dispute resolution for both parties, then deleted</td></tr>
   <tr><td>Delivery and pickup photos</td><td>90 days</td><td>Dispute resolution, then deleted</td></tr>
   <tr><td>In-app chat messages</td><td>90 days</td><td>Dispute resolution, then deleted</td></tr>
   <tr><td>Device data and push tokens</td><td>Duration of account</td><td>Platform operation</td></tr>
