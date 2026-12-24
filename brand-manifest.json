@@ -3,8 +3,8 @@
   "_manifest_version": "1.1.0",
   "_generated_at": "2026-12-24",
   "_generated_from": {
-    "backend": "fc24e7ff",
-    "mobile": "957778c8f"
+    "backend": "012a3a3",
+    "mobile": "198bd85"
   },
   "_trust": {
     "derived_values": "re-derived from source and compared on every push (backend: node scripts/brand-manifest/check.js). A mismatch fails loud and names the value.",
@@ -44,9 +44,9 @@
       "play_url": "https://play.google.com/store/apps/details?id=com.hala.customer",
       "app_store_url": "https://apps.apple.com/za/app/id6789445062",
       "app_store_id": "6789445062",
-      "ios_version": "1.0.14",
+      "ios_version": "1.1.0",
       "ios_released": "2026-07-24T07:00:00Z",
-      "ios_minimum_os": "15.1",
+      "ios_minimum_os": "16.4",
       "on_google_play": true,
       "on_app_store": true,
       "price": "Free to download"
@@ -58,9 +58,9 @@
       "play_url": "https://play.google.com/store/apps/details?id=com.hala.driverapp",
       "app_store_url": "https://apps.apple.com/za/app/id6789447581",
       "app_store_id": "6789447581",
-      "ios_version": "1.0.17",
+      "ios_version": "1.1.0",
       "ios_released": "2026-07-23T07:00:00Z",
-      "ios_minimum_os": "15.1",
+      "ios_minimum_os": "16.4",
       "on_google_play": true,
       "on_app_store": true,
       "price": "Free to download"
