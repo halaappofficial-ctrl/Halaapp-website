@@ -46,10 +46,13 @@
     const url = new URL('https://book.halamove.co.za/book/');
     url.searchParams.set('s', 'web-hero-' + code);
     if (variants(index).length > 1) url.searchParams.set('k', kinds[body]);
+    // The chosen item travels into booking and starts its description (book.js ITEM_START accepts these five only).
+    const item = input.value;
+    if (item) url.searchParams.set('item', item);
     for (const a of root.querySelectorAll('[data-book]')) {
       a.href = url.href;
       if (!selected && a.classList.contains('hm-go')) {
-        a.href='https://book.halamove.co.za/book/?s=web-hero-any';
+        a.href='https://book.halamove.co.za/book/?s=web-hero-any' + (item ? '&item=' + encodeURIComponent(item) : '');
         a.setAttribute('aria-label','Continue to booking');
         continue;
       }
@@ -131,8 +134,9 @@
       const size=cards.findIndex(c=>c.dataset.size===item.dataset.start);
       if(size>=0){index=size;body=0;render()}
     }
+    handoff();   // the booking link carries the item whether or not the vehicle moved
   };
-  // The booking form takes vehicle and body only. The item is a prompt, never a fit claim.
+  // The booking form takes the vehicle, the body and the item (it starts the description). The item is a prompt, never a fit claim.
   root.querySelectorAll('[data-enhance]').forEach(n=>n.removeAttribute('inert'));
   render(false);
 })();
