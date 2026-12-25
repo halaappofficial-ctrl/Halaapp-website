@@ -62,11 +62,29 @@ window.va('beforeSend', function (event) {
     <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#5CB558" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5 11-11"/></svg>
   </div>
   <div class="wordmark"><span class="h">HALA</span> <span class="m">MOVE</span></div>
-  <h1>Payment received</h1>
-  <p>Your payment is secured in escrow. Return to the HALA MOVE app to continue with your job. It will update automatically.</p>
+  <h1 id="paid-title">Payment received</h1>
+  <p id="paid-body">Your payment is secured in escrow. Return to the HALA MOVE app to continue with your job. It will update automatically.</p>
   <a class="back" id="back-to-app" href="halamove://paid">Back to the HALA MOVE app</a>
   <p class="hint">You can safely close this tab.</p>
 </main>
+<script>
+// A CARD SAVE IS NOT A PAYMENT (2026-12-25). Saving a card for one-tap payment goes through PayFast's R0 page, which
+// returns here with ?card_saved=1 (or ?card_save_cancelled=1). This page said "Payment received ... secured in escrow"
+// to a customer who had paid nothing. It now says what happened; nothing is charged by a save.
+(function () {
+  try {
+    var q = window.location.search || '';
+    var saved = /[?&]card_saved=1(?:&|$)/.test(q);
+    var cancelled = /[?&]card_save_cancelled=1(?:&|$)/.test(q);
+    if (!saved && !cancelled) return;
+    document.title = (saved ? 'Card saved' : 'Card not saved') + ' | HALA MOVE';
+    document.getElementById('paid-title').textContent = saved ? 'Your card is saved' : 'Your card was not saved';
+    document.getElementById('paid-body').textContent = saved
+      ? 'Nothing was charged. Your next delivery can be paid with one tap in the HALA MOVE app, and we let you know every time your card is used.'
+      : 'Nothing was saved and nothing was charged. You can pay as usual in the HALA MOVE app.';
+  } catch (e) {}
+})();
+</script>
 <script>
 // The app opens PayFast INSIDE itself since 2026-10-27, so this page can be showing in the app's own
 // browser. On a phone, this button hands the customer straight back: on Android it closes the
