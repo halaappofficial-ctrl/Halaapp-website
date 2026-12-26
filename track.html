@@ -325,7 +325,9 @@ window.va('beforeSend', function (event) {
   function headline(v, e) {
     var n = e ? etaShown(e.minutes, e.anchor, Date.now()) : null;
     if (n == null) return v.status.label;
-    var leg = e.leg === 'dropoff' ? 'Drop-off' : (e.leg === 'pickup' ? 'Pickup' : 'Next stop');
+    // On a route the title names the stop: "Pickup 1 of 2 in about 4 min" (2026-12-26).
+    var leg = v.next_stop && v.route && v.route.length > 2 ? v.next_stop.label
+      : (e.leg === 'dropoff' ? 'Drop-off' : (e.leg === 'pickup' ? 'Pickup' : 'Next stop'));
     return leg + ' in about ' + n + ' min';
   }
   function tickEta() {
@@ -368,7 +370,10 @@ window.va('beforeSend', function (event) {
       return /^\/assets\/vehicles\/[a-z0-9_.]+\.jpg$/.test(u.pathname) ? u.href : null;
     } catch (e) { return null; }
   }
+  // The server's marker code (2026-12-26): P1, P2, D on a route with two pickups, P and D on A to B. A middle pickup
+  // was drawn "1" and read as a stop, not a pickup (c3f6562b). The fallback serves a view from before the code existed.
   function pointText(p, i, last) {
+    if (p && p.mark) return String(p.mark);
     if (i === 0) return 'P';
     if (i === last) return 'D';
     return String(i);
@@ -549,7 +554,7 @@ window.va('beforeSend', function (event) {
     }
 
     stops.forEach(function (s) {
-      var cls = (s.i === 0 ? 'pickup' : '') + (s.p.state === 'done' ? ' done' : '');
+      var cls = (s.p.kind === 'pickup' ? 'pickup' : '') + (s.p.state === 'done' ? ' done' : '');
       var html = '<div class="mk ' + cls + '" title="' + esc(s.p.label + (s.p.address ? ': ' + s.p.address : '')) + '">' +
         esc(pointText(s.p, s.i, last)) + (s === next ? '<span class="tag">' + esc(s.p.label) + '</span>' : '') + '</div>';
       stopMarkers.push(new HtmlMarker(s.ll, html, 2));
@@ -585,6 +590,10 @@ window.va('beforeSend', function (event) {
     var offView = !!bounds && !innerOf(bounds).contains(ll(dp));
     if ((fitKey !== fittedFor || offView) && !userMoved) {
       var frame = legPath ? (near ? legPath : roadAhead(legPath, AHEAD_KM)) : stops.map(function (s) { return s.ll; }).concat(dp ? [dp] : []);
+      // Within the city the frame also holds the stop after the next one when it is close (c3f6562b: pickup 2 sat
+      // 900 m away, off the screen, so two pickups could not be told apart).
+      var after = near && next ? ahead[ahead.indexOf(next) + 1] : null;
+      if (after && kmBetween(next.ll, after.ll) <= NEAR_KM) frame = frame.concat([after.ll]);
       if (frame.length) {
         var b = new google.maps.LatLngBounds();
         frame.forEach(function (p) { b.extend(ll(p)); });

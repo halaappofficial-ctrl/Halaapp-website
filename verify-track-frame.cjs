@@ -43,6 +43,11 @@ function check(html) {
   if (!/addListener\('dragstart', function \(\) \{ userMoved = true; \}\)/.test(html)) fails.push('dragging the map does not stop the framing');
   if (!/addEventListener\('click', function \(\) \{ fittedFor = ''; userMoved = false;/.test(html)) fails.push('re-centre does not bring the frame back');
   if (!/isFractionalZoomEnabled: true/.test(html)) fails.push('whole zoom levels only: the frame snaps a level out');
+  // 5. A route's stops can be told apart (c3f6562b, 2026-12-26): the server's marker code (P1, P2, D) is drawn, the
+  //    title names the next stop "of N", and within the city the frame holds the stop after the next one.
+  if (!/if \(p && p\.mark\) return String\(p\.mark\);/.test(html)) fails.push('the stop markers ignore the server code: a second pickup is drawn as "1"');
+  if (!/v\.next_stop && v\.route && v\.route\.length > 2 \? v\.next_stop\.label/.test(html)) fails.push('the title does not name the next stop on a route');
+  if (!/if \(after && kmBetween\(next\.ll, after\.ll\) <= NEAR_KM\) frame = frame\.concat\(\[after\.ll\]\);/.test(html)) fails.push('the stop after the next one is left off the screen even when it is close');
   return fails;
 }
 
@@ -61,6 +66,9 @@ if (process.argv.includes('--prove')) {
     ['pinch undone', html.replace("if (!fitting) userMoved = true;", '')],
     ['band wider than padding', html.replace('(ne.lat() - sw.lat()) * 0.06', '(ne.lat() - sw.lat()) * 0.18')],
     ['whole zoom levels', html.replace('isFractionalZoomEnabled: true', 'isFractionalZoomEnabled: false')],
+    ['marker code ignored', html.replace('if (p && p.mark) return String(p.mark);', '')],
+    ['title names no stop', html.replace('v.next_stop && v.route && v.route.length > 2 ? v.next_stop.label', 'false ? 1')],
+    ['next-but-one stop off screen', html.replace('if (after && kmBetween(next.ll, after.ll) <= NEAR_KM) frame = frame.concat([after.ll]);', '')],
   ];
   let red = 0;
   for (const [name, broken] of breaks) {
@@ -72,4 +80,4 @@ if (process.argv.includes('--prove')) {
 }
 
 if (fails.length) { fails.forEach((f) => console.log('  FAIL ' + f)); console.log('TRACK FRAME: FAIL'); process.exit(1); }
-console.log('TRACK FRAME: 10/10 rules hold');
+console.log('TRACK FRAME: 13/13 rules hold');
